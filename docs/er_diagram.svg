@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="846" viewBox="0 0 1250 846">
+<style>
+  text { font-family: "Segoe UI", Arial, sans-serif; }
+  .title { font-size: 18px; font-weight: 600; fill: #1f3a5f; }
+  .sub { font-size: 12px; fill: #6b6b6b; }
+  .tname { font-size: 13.5px; font-weight: 600; fill: #fff; letter-spacing: .5px; }
+  .col { font-size: 12.5px; fill: #222; }
+  .col.pk { font-weight: 600; }
+  .type { font-family: Consolas, "Courier New", monospace; font-size: 11.5px; fill: #6b6b6b; }
+  .key { font-size: 9.5px; font-weight: 700; }
+  .lbl { font-size: 11px; fill: #4a4a4a; font-style: italic; }
+  .leg { font-size: 12px; fill: #333; }
+</style>
+<rect width="1250" height="846" fill="#fff"/>
+<text x="40" y="36" class="title">BANKDB şeması</text>
+<text x="40" y="56" class="sub">Oracle 19c uyumlu · çift taraflı kayıt (TXN başlık, LEDGER_ENTRY borç/alacak satırları)</text>
+<g>
+<rect x="40" y="70" width="300" height="168" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M40,100 V74 a4,4 0 0 1 4,-4 H336 a4,4 0 0 1 4,4 V100 Z" fill="#1f3a5f"/>
+<text x="52" y="90" class="tname">BRANCH</text>
+<text x="50" y="115" class="key" fill="#a66a00">PK</text>
+<text x="92" y="115" class="col pk">branch_id</text>
+<text x="330" y="115" class="type" text-anchor="end">NUMBER(6)</text>
+<rect x="41" y="122" width="298" height="22" fill="#f3f6fa"/>
+<text x="50" y="137" class="key" fill="#6b4fa0">UK</text>
+<text x="92" y="137" class="col">branch_code</text>
+<text x="330" y="137" class="type" text-anchor="end">CHAR(4)</text>
+<text x="92" y="159" class="col">branch_name</text>
+<text x="330" y="159" class="type" text-anchor="end">VARCHAR2(100)</text>
+<rect x="41" y="166" width="298" height="22" fill="#f3f6fa"/>
+<text x="92" y="181" class="col">city</text>
+<text x="330" y="181" class="type" text-anchor="end">VARCHAR2(50)</text>
+<text x="92" y="203" class="col">opened_on</text>
+<text x="330" y="203" class="type" text-anchor="end">DATE</text>
+<rect x="41" y="210" width="298" height="22" fill="#f3f6fa"/>
+<text x="92" y="225" class="col">is_active</text>
+<text x="330" y="225" class="type" text-anchor="end">CHAR(1)</text>
+</g>
+<g>
+<rect x="40" y="310" width="300" height="278" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M40,340 V314 a4,4 0 0 1 4,-4 H336 a4,4 0 0 1 4,4 V340 Z" fill="#1f3a5f"/>
+<text x="52" y="330" class="tname">CUSTOMER</text>
+<text x="50" y="355" class="key" fill="#a66a00">PK</text>
+<text x="92" y="355" class="col pk">customer_id</text>
+<text x="330" y="355" class="type" text-anchor="end">NUMBER(10)</text>
+<rect x="41" y="362" width="298" height="22" fill="#f3f6fa"/>
+<text x="50" y="377" class="key" fill="#6b4fa0">UK</text>
+<text x="92" y="377" class="col">national_id</text>
+<text x="330" y="377" class="type" text-anchor="end">CHAR(11)</text>
+<text x="92" y="399" class="col">first_name</text>
+<text x="330" y="399" class="type" text-anchor="end">VARCHAR2(50)</text>
+<rect x="41" y="406" width="298" height="22" fill="#f3f6fa"/>
+<text x="92" y="421" class="col">last_name</text>
+<text x="330" y="421" class="type" text-anchor="end">VARCHAR2(50)</text>
+<text x="92" y="443" class="col">birth_date</text>
+<text x="330" y="443" class="type" text-anchor="end">DATE</text>
+<rect x="41" y="450" width="298" height="22" fill="#f3f6fa"/>
+<text x="92" y="465" class="col">phone</text>
+<text x="330" y="465" class="type" text-anchor="end">VARCHAR2(15)</text>
+<text x="92" y="487" class="col">email</text>
+<text x="330" y="487" class="type" text-anchor="end">VARCHAR2(100)</text>
+<rect x="41" y="494" width="298" height="22" fill="#f3f6fa"/>
+<text x="50" y="509" class="key" fill="#2e6da4">FK</text>
+<text x="92" y="509" class="col">branch_id</text>
+<text x="330" y="509" class="type" text-anchor="end">NUMBER(6)</text>
+<text x="92" y="531" class="col">risk_level</text>
+<text x="330" y="531" class="type" text-anchor="end">CHAR(1)</text>
+<rect x="41" y="538" width="298" height="22" fill="#f3f6fa"/>
+<text x="92" y="553" class="col">status</text>
+<text x="330" y="553" class="type" text-anchor="end">CHAR(1)</text>
+<text x="92" y="575" class="col">created_at</text>
+<text x="330" y="575" class="type" text-anchor="end">TIMESTAMP</text>
+</g>
+<g>
+<rect x="40" y="650" width="300" height="124" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M40,680 V654 a4,4 0 0 1 4,-4 H336 a4,4 0 0 1 4,4 V680 Z" fill="#1f3a5f"/>
+<text x="52" y="670" class="tname">CURRENCY</text>
+<text x="50" y="695" class="key" fill="#a66a00">PK</text>
+<text x="92" y="695" class="col pk">currency_code</text>
+<text x="330" y="695" class="type" text-anchor="end">CHAR(3)</text>
+<rect x="41" y="702" width="298" height="22" fill="#f3f6fa"/>
+<text x="92" y="717" class="col">currency_name</text>
+<text x="330" y="717" class="type" text-anchor="end">VARCHAR2(50)</text>
+<text x="92" y="739" class="col">decimal_places</text>
+<text x="330" y="739" class="type" text-anchor="end">NUMBER(1)</text>
+<rect x="41" y="746" width="298" height="22" fill="#f3f6fa"/>
+<text x="92" y="761" class="col">is_active</text>
+<text x="330" y="761" class="type" text-anchor="end">CHAR(1)</text>
+</g>
+<g>
+<rect x="450" y="70" width="300" height="256" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M450,100 V74 a4,4 0 0 1 4,-4 H746 a4,4 0 0 1 4,4 V100 Z" fill="#1f3a5f"/>
+<text x="462" y="90" class="tname">ACCOUNT</text>
+<text x="460" y="115" class="key" fill="#a66a00">PK</text>
+<text x="502" y="115" class="col pk">account_id</text>
+<text x="740" y="115" class="type" text-anchor="end">NUMBER(12)</text>
+<rect x="451" y="122" width="298" height="22" fill="#f3f6fa"/>
+<text x="460" y="137" class="key" fill="#6b4fa0">UK</text>
+<text x="502" y="137" class="col">iban</text>
+<text x="740" y="137" class="type" text-anchor="end">CHAR(26)</text>
+<text x="460" y="159" class="key" fill="#2e6da4">FK</text>
+<text x="502" y="159" class="col">customer_id</text>
+<text x="740" y="159" class="type" text-anchor="end">NUMBER(10)</text>
+<rect x="451" y="166" width="298" height="22" fill="#f3f6fa"/>
+<text x="460" y="181" class="key" fill="#2e6da4">FK</text>
+<text x="502" y="181" class="col">branch_id</text>
+<text x="740" y="181" class="type" text-anchor="end">NUMBER(6)</text>
+<text x="460" y="203" class="key" fill="#2e6da4">FK</text>
+<text x="502" y="203" class="col">currency_code</text>
+<text x="740" y="203" class="type" text-anchor="end">CHAR(3)</text>
+<rect x="451" y="210" width="298" height="22" fill="#f3f6fa"/>
+<text x="502" y="225" class="col">account_type</text>
+<text x="740" y="225" class="type" text-anchor="end">CHAR(1)</text>
+<text x="502" y="247" class="col">balance</text>
+<text x="740" y="247" class="type" text-anchor="end">NUMBER(18,2)</text>
+<rect x="451" y="254" width="298" height="22" fill="#f3f6fa"/>
+<text x="502" y="269" class="col">status</text>
+<text x="740" y="269" class="type" text-anchor="end">CHAR(1)</text>
+<text x="502" y="291" class="col">opened_at</text>
+<text x="740" y="291" class="type" text-anchor="end">TIMESTAMP</text>
+<rect x="451" y="298" width="298" height="22" fill="#f3f6fa"/>
+<text x="502" y="313" class="col">closed_at</text>
+<text x="740" y="313" class="type" text-anchor="end">TIMESTAMP</text>
+</g>
+<g>
+<rect x="450" y="410" width="300" height="212" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M450,440 V414 a4,4 0 0 1 4,-4 H746 a4,4 0 0 1 4,4 V440 Z" fill="#1f3a5f"/>
+<text x="462" y="430" class="tname">LEDGER_ENTRY</text>
+<text x="460" y="455" class="key" fill="#a66a00">PK</text>
+<text x="502" y="455" class="col pk">entry_id</text>
+<text x="740" y="455" class="type" text-anchor="end">NUMBER(15)</text>
+<rect x="451" y="462" width="298" height="22" fill="#f3f6fa"/>
+<text x="460" y="477" class="key" fill="#2e6da4">FK</text>
+<text x="502" y="477" class="col">txn_id</text>
+<text x="740" y="477" class="type" text-anchor="end">NUMBER(14)</text>
+<text x="460" y="499" class="key" fill="#2e6da4">FK</text>
+<text x="502" y="499" class="col">account_id</text>
+<text x="740" y="499" class="type" text-anchor="end">NUMBER(12)</text>
+<rect x="451" y="506" width="298" height="22" fill="#f3f6fa"/>
+<text x="460" y="521" class="key" fill="#2e6da4">FK</text>
+<text x="502" y="521" class="col">gl_account_id</text>
+<text x="740" y="521" class="type" text-anchor="end">NUMBER(6)</text>
+<text x="502" y="543" class="col">dc_flag</text>
+<text x="740" y="543" class="type" text-anchor="end">CHAR(1)</text>
+<rect x="451" y="550" width="298" height="22" fill="#f3f6fa"/>
+<text x="502" y="565" class="col">amount</text>
+<text x="740" y="565" class="type" text-anchor="end">NUMBER(18,2)</text>
+<text x="460" y="587" class="key" fill="#2e6da4">FK</text>
+<text x="502" y="587" class="col">currency_code</text>
+<text x="740" y="587" class="type" text-anchor="end">CHAR(3)</text>
+<rect x="451" y="594" width="298" height="22" fill="#f3f6fa"/>
+<text x="502" y="609" class="col">entry_at</text>
+<text x="740" y="609" class="type" text-anchor="end">TIMESTAMP</text>
+</g>
+<g>
+<rect x="860" y="70" width="300" height="190" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M860,100 V74 a4,4 0 0 1 4,-4 H1156 a4,4 0 0 1 4,4 V100 Z" fill="#1f3a5f"/>
+<text x="872" y="90" class="tname">GL_ACCOUNT</text>
+<text x="870" y="115" class="key" fill="#a66a00">PK</text>
+<text x="912" y="115" class="col pk">gl_account_id</text>
+<text x="1150" y="115" class="type" text-anchor="end">NUMBER(6)</text>
+<rect x="861" y="122" width="298" height="22" fill="#f3f6fa"/>
+<text x="870" y="137" class="key" fill="#6b4fa0">UK</text>
+<text x="912" y="137" class="col">gl_code</text>
+<text x="1150" y="137" class="type" text-anchor="end">VARCHAR2(10)</text>
+<text x="912" y="159" class="col">gl_name</text>
+<text x="1150" y="159" class="type" text-anchor="end">VARCHAR2(100)</text>
+<rect x="861" y="166" width="298" height="22" fill="#f3f6fa"/>
+<text x="912" y="181" class="col">gl_type</text>
+<text x="1150" y="181" class="type" text-anchor="end">CHAR(1)</text>
+<text x="870" y="203" class="key" fill="#2e6da4">FK</text>
+<text x="888" y="203" class="key" fill="#6b4fa0">UK</text>
+<text x="912" y="203" class="col">currency_code</text>
+<text x="1150" y="203" class="type" text-anchor="end">CHAR(3)</text>
+<rect x="861" y="210" width="298" height="22" fill="#f3f6fa"/>
+<text x="912" y="225" class="col">balance</text>
+<text x="1150" y="225" class="type" text-anchor="end">NUMBER(18,2)</text>
+<text x="912" y="247" class="col">is_active</text>
+<text x="1150" y="247" class="type" text-anchor="end">CHAR(1)</text>
+</g>
+<g>
+<rect x="860" y="340" width="300" height="278" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="1.5"/>
+<path d="M860,370 V344 a4,4 0 0 1 4,-4 H1156 a4,4 0 0 1 4,4 V370 Z" fill="#1f3a5f"/>
+<text x="872" y="360" class="tname">TXN</text>
+<text x="870" y="385" class="key" fill="#a66a00">PK</text>
+<text x="912" y="385" class="col pk">txn_id</text>
+<text x="1150" y="385" class="type" text-anchor="end">NUMBER(14)</text>
+<rect x="861" y="392" width="298" height="22" fill="#f3f6fa"/>
+<text x="870" y="407" class="key" fill="#6b4fa0">UK</text>
+<text x="912" y="407" class="col">txn_ref</text>
+<text x="1150" y="407" class="type" text-anchor="end">VARCHAR2(36)</text>
+<text x="912" y="429" class="col">txn_type</text>
+<text x="1150" y="429" class="type" text-anchor="end">VARCHAR2(10)</text>
+<rect x="861" y="436" width="298" height="22" fill="#f3f6fa"/>
+<text x="912" y="451" class="col">channel</text>
+<text x="1150" y="451" class="type" text-anchor="end">VARCHAR2(8)</text>
+<text x="912" y="473" class="col">amount</text>
+<text x="1150" y="473" class="type" text-anchor="end">NUMBER(18,2)</text>
+<rect x="861" y="480" width="298" height="22" fill="#f3f6fa"/>
+<text x="870" y="495" class="key" fill="#2e6da4">FK</text>
+<text x="912" y="495" class="col">currency_code</text>
+<text x="1150" y="495" class="type" text-anchor="end">CHAR(3)</text>
+<text x="912" y="517" class="col">status</text>
+<text x="1150" y="517" class="type" text-anchor="end">CHAR(1)</text>
+<rect x="861" y="524" width="298" height="22" fill="#f3f6fa"/>
+<text x="870" y="539" class="key" fill="#2e6da4">FK</text>
+<text x="888" y="539" class="key" fill="#6b4fa0">UK</text>
+<text x="912" y="539" class="col">reversal_of</text>
+<text x="1150" y="539" class="type" text-anchor="end">NUMBER(14)</text>
+<text x="912" y="561" class="col">description</text>
+<text x="1150" y="561" class="type" text-anchor="end">VARCHAR2(200)</text>
+<rect x="861" y="568" width="298" height="22" fill="#f3f6fa"/>
+<text x="912" y="583" class="col">value_date</text>
+<text x="1150" y="583" class="type" text-anchor="end">DATE</text>
+<text x="912" y="605" class="col">created_at</text>
+<text x="1150" y="605" class="type" text-anchor="end">TIMESTAMP</text>
+</g>
+<path d="M340,177 L450,177" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="348" y1="170" x2="348" y2="184" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="354" y1="170" x2="354" y2="184" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="436" y1="177" x2="450" y2="185" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="436" y1="177" x2="450" y2="169" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="428" cy="177" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<path d="M190,238 L190,310" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="197" y1="246" x2="183" y2="246" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="197" y1="252" x2="183" y2="252" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="190" y1="296" x2="182" y2="310" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="190" y1="296" x2="198" y2="310" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="190" cy="288" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<path d="M340,350 L395,350 L395,300 L450,300" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="348" y1="343" x2="348" y2="357" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="354" y1="343" x2="354" y2="357" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="436" y1="300" x2="450" y2="308" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="436" y1="300" x2="450" y2="292" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="428" cy="300" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<path d="M600,326 L600,410" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="607" y1="334" x2="593" y2="334" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="600" cy="346" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="600" y1="396" x2="592" y2="410" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="600" y1="396" x2="608" y2="410" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="600" cy="388" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<path d="M860,210 L805,210 L805,460 L750,460" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="852" y1="217" x2="852" y2="203" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="840" cy="210" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="764" y1="460" x2="750" y2="452" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="764" y1="460" x2="750" y2="468" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="772" cy="460" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<path d="M860,530 L750,530" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="852" y1="537" x2="852" y2="523" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="846" y1="537" x2="846" y2="523" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="764" y1="530" x2="750" y2="522" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="764" y1="530" x2="750" y2="538" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="770" y1="523" x2="770" y2="537" stroke="#4a4a4a" stroke-width="1.4"/>
+<path d="M1160,381 L1200,381 L1200,535 L1160,535" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="1168" y1="374" x2="1168" y2="388" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="1180" cy="381" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="1168" y1="528" x2="1168" y2="542" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="1180" cy="535" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<text x="1210" y="458" class="lbl" transform="rotate(90 1210 458)" text-anchor="middle">reversal_of</text>
+<text x="40" y="796" class="sub">ACCOUNT, GL_ACCOUNT, TXN ve LEDGER_ENTRY'deki</text>
+<text x="40" y="811" class="sub">currency_code kolonları CURRENCY'ye bağlanır</text>
+<text x="40" y="826" class="sub">(okunurluk için çizgileri çizilmedi)</text>
+<rect x="450" y="680" width="710" height="118" rx="4" fill="#fafbfc" stroke="#d5dbe3"/>
+<text x="466" y="704" class="leg" font-weight="600">Gösterim</text>
+<path d="M466,730 L526,730" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="518" y1="737" x2="518" y2="723" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="512" y1="737" x2="512" y2="723" stroke="#4a4a4a" stroke-width="1.4"/>
+<text x="538" y="734" class="leg">tam bir</text>
+<path d="M696,730 L756,730" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="748" y1="737" x2="748" y2="723" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="736" cy="730" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<text x="768" y="734" class="leg">sıfır ya da bir</text>
+<path d="M466,760 L526,760" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="512" y1="760" x2="526" y2="768" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="512" y1="760" x2="526" y2="752" stroke="#4a4a4a" stroke-width="1.4"/>
+<circle cx="504" cy="760" r="4.5" fill="#fff" stroke="#4a4a4a" stroke-width="1.4"/>
+<text x="538" y="764" class="leg">sıfır ya da çok</text>
+<path d="M696,760 L756,760" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="742" y1="760" x2="756" y2="768" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="742" y1="760" x2="756" y2="752" stroke="#4a4a4a" stroke-width="1.4"/>
+<line x1="736" y1="767" x2="736" y2="753" stroke="#4a4a4a" stroke-width="1.4"/>
+<text x="768" y="764" class="leg">bir ya da çok</text>
+<text x="940" y="734" class="key" fill="#a66a00">PK</text>
+<text x="966" y="734" class="leg">birincil anahtar</text>
+<text x="940" y="756" class="key" fill="#2e6da4">FK</text>
+<text x="966" y="756" class="leg">yabancı anahtar</text>
+<text x="940" y="778" class="key" fill="#6b4fa0">UK</text>
+<text x="966" y="778" class="leg">tekil (unique)</text>
+</svg>

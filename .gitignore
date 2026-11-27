@@ -1,0 +1,22 @@
+# Şifreler ve yerel ayarlar depoya girmez
+.env
+*.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Oracle / araç çıktıları
+*.log
+*.lst
+*.bad
+*.dsc
+sqlnet.ora
+tnsnames.ora
+wallet/
+
+# Editör ve sistem
+.vscode/
+Thumbs.db
+desktop.ini
