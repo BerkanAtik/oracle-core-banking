@@ -126,8 +126,8 @@ CREATE TABLE txn (
     created_at     TIMESTAMP     DEFAULT SYSTIMESTAMP   NOT NULL,
     CONSTRAINT txn_pk           PRIMARY KEY (txn_id),
     CONSTRAINT txn_ref_uk       UNIQUE (txn_ref),
-    CONSTRAINT txn_type_chk     CHECK (txn_type IN ('DEPOSIT', 'WITHDRAW', 'TRANSFER',
-                                                    'FEE', 'INTEREST', 'REVERSAL')),
+    CONSTRAINT txn_type_chk     CHECK (txn_type IN ('DEPOSIT', 'WITHDRAW', 'TRANSFER', 'SALARY',
+                                                    'CARD', 'BILL', 'FEE', 'INTEREST', 'REVERSAL')),
     CONSTRAINT txn_channel_chk  CHECK (channel IN ('BRANCH', 'ATM', 'MOBILE', 'INTERNET', 'SYSTEM')),
     CONSTRAINT txn_amount_chk   CHECK (amount > 0),
     CONSTRAINT txn_currency_fk  FOREIGN KEY (currency_code) REFERENCES currency (currency_code),
@@ -176,6 +176,9 @@ INSERT INTO branch (branch_code, branch_name, city) VALUES ('0003', 'Merkez Şub
 INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('100', 'Kasa',               'A', 'TRY');
 INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('100', 'Kasa',               'A', 'USD');
 INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('100', 'Kasa',               'A', 'EUR');
+INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('102', 'Bankalar (EFT takas)',    'A', 'TRY');
+INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('336', 'Kart Takas Borçları',     'L', 'TRY');
+INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('337', 'Fatura Tahsilat Borçları', 'L', 'TRY');
 INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('640', 'Komisyon Gelirleri', 'I', 'TRY');
 INSERT INTO gl_account (gl_code, gl_name, gl_type, currency_code) VALUES ('780', 'Faiz Giderleri',     'E', 'TRY');
 COMMIT;
