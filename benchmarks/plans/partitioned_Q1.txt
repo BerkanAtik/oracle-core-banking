@@ -1,0 +1,38 @@
+SQL_ID  fqxx6u0vktu13, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q1 */                
+le.entry_at, t.txn_type, t.description, le.dc_flag, le.amount           
+FROM ledger_entry le           JOIN txn t ON t.txn_id = le.txn_id       
+   WHERE le.account_id = :acc            AND le.entry_at >= :d_from     
+       AND le.entry_at <  :d_to          ORDER BY le.entry_at
+ 
+Plan hash value: 2095141776
+ 
+-------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                             | Name              | Starts | E-Rows | Pstart| Pstop | A-Rows |   A-Time   | Buffers |
+-------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                      |                   |      1 |        |       |       |     18 |00:00:00.01 |      85 |
+|*  1 |  FILTER                               |                   |      1 |        |       |       |     18 |00:00:00.01 |      85 |
+|   2 |   NESTED LOOPS                        |                   |      1 |      1 |       |       |     18 |00:00:00.01 |      85 |
+|   3 |    NESTED LOOPS                       |                   |      1 |      1 |       |       |     18 |00:00:00.01 |      67 |
+|   4 |     PARTITION RANGE ITERATOR          |                   |      1 |      1 |   KEY |   KEY |     18 |00:00:00.01 |      28 |
+|   5 |      TABLE ACCESS BY LOCAL INDEX ROWID| LEDGER_ENTRY      |      3 |      1 |   KEY |   KEY |     18 |00:00:00.01 |      28 |
+|*  6 |       INDEX RANGE SCAN                | LEDGER_ACCOUNT_IX |      3 |      1 |   KEY |   KEY |     18 |00:00:00.01 |      10 |
+|*  7 |     INDEX UNIQUE SCAN                 | TXN_PK            |     18 |      1 |       |       |     18 |00:00:00.01 |      39 |
+|   8 |    TABLE ACCESS BY GLOBAL INDEX ROWID | TXN               |     18 |      1 | ROWID | ROWID |     18 |00:00:00.01 |      18 |
+-------------------------------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (NUMBER): 500020
+   2 - (DATE): 08/01/2026 00:00:00
+   3 - (DATE): 11/01/2026 00:00:00
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   1 - filter(:D_TO>:D_FROM)
+   6 - access("LE"."ACCOUNT_ID"=:ACC AND "LE"."ENTRY_AT">=:D_FROM AND "LE"."ENTRY_AT"<:D_TO)
+   7 - access("T"."TXN_ID"="LE"."TXN_ID")
+ 

@@ -1,0 +1,43 @@
+SQL_ID  3r4htgj012k0w, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q7 */                
+b.branch_code, b.branch_name,                SUM(s.credit_total), 
+SUM(s.debit_total), SUM(s.entry_count)           FROM 
+branch_daily_summary s           JOIN branch b ON b.branch_id = 
+s.branch_id          WHERE s.business_date >= :d_from            AND 
+s.business_date <  :d_to            AND s.currency_code = 'TRY'         
+ GROUP BY b.branch_code, b.branch_name          ORDER BY 1
+ 
+Plan hash value: 2115500194
+ 
+--------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation             | Name                    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      |                         |      1 |        |     30 |00:00:00.01 |      31 |       |       |          |
+|   1 |  SORT ORDER BY        |                         |      1 |     30 |     30 |00:00:00.01 |      31 |  4096 |  4096 | 4096  (0)|
+|*  2 |   HASH JOIN           |                         |      1 |     30 |     30 |00:00:00.01 |      31 |  1298K|  1298K| 1556K (0)|
+|   3 |    VIEW               | VW_GBC_5                |      1 |     30 |     30 |00:00:00.01 |      25 |       |       |          |
+|   4 |     HASH GROUP BY     |                         |      1 |     30 |     30 |00:00:00.01 |      25 |  1088K|  1088K|          |
+|*  5 |      FILTER           |                         |      1 |        |    870 |00:00:00.01 |      25 |       |       |          |
+|*  6 |       INDEX RANGE SCAN| BRANCH_DAILY_SUMMARY_PK |      1 |    873 |    870 |00:00:00.01 |      25 |       |       |          |
+|   7 |    TABLE ACCESS FULL  | BRANCH                  |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
+--------------------------------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (DATE): 10/01/2026 00:00:00
+   2 - (DATE): 11/01/2026 00:00:00
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("B"."BRANCH_ID"="ITEM_1")
+   5 - filter(:D_TO>:D_FROM)
+   6 - access("S"."BUSINESS_DATE">=:D_FROM AND "S"."CURRENCY_CODE"='TRY' AND "S"."BUSINESS_DATE"<:D_TO)
+       filter("S"."CURRENCY_CODE"='TRY')
+ 
+Note
+-----
+   - this is an adaptive plan
+ 

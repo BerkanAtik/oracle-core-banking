@@ -1,0 +1,33 @@
+SQL_ID  7y8v4yjdt9rdn, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q5 */                
+dc_flag, COUNT(*), SUM(amount)           FROM ledger_entry          
+WHERE gl_account_id = :gl            AND entry_at >= :d_from            
+AND entry_at <  :d_to          GROUP BY dc_flag
+ 
+Plan hash value: 1320587727
+ 
+---------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                                    | Name         | Starts | E-Rows | Pstart| Pstop | A-Rows |   A-Time   | Buffers |
+---------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                             |              |      1 |        |       |       |      1 |00:00:00.01 |     102 |
+|   1 |  HASH GROUP BY                               |              |      1 |      2 |       |       |      1 |00:00:00.01 |     102 |
+|*  2 |   FILTER                                     |              |      1 |        |       |       |   1325 |00:00:00.01 |     102 |
+|   3 |    PARTITION RANGE ITERATOR                  |              |      1 |    555 |   KEY |   KEY |   1325 |00:00:00.01 |     102 |
+|   4 |     TABLE ACCESS BY LOCAL INDEX ROWID BATCHED| LEDGER_ENTRY |      1 |    555 |   KEY |   KEY |   1325 |00:00:00.01 |     102 |
+|*  5 |      INDEX RANGE SCAN                        | LEDGER_GL_IX |      1 |    555 |   KEY |   KEY |   1325 |00:00:00.01 |       7 |
+---------------------------------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (NUMBER): 1
+   2 - (DATE): 10/15/2026 00:00:00
+   3 - (DATE): 10/16/2026 00:00:00
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - filter(:D_TO>:D_FROM)
+   5 - access("GL_ACCOUNT_ID"=:GL AND "ENTRY_AT">=:D_FROM AND "ENTRY_AT"<:D_TO)
+ 

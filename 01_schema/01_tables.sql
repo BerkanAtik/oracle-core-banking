@@ -161,7 +161,8 @@ CREATE TABLE ledger_entry (
 );
 
 CREATE INDEX ledger_txn_ix     ON ledger_entry (txn_id);
-CREATE INDEX ledger_account_ix ON ledger_entry (account_id, entry_at);   -- hesap ekstresi
+-- hesap ekstresi
+CREATE INDEX ledger_account_ix ON ledger_entry (account_id, entry_at);
 CREATE INDEX ledger_gl_ix      ON ledger_entry (gl_account_id);
 
 -- 8) Başlangıç verisi

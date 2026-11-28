@@ -1,0 +1,25 @@
+SQL_ID  0r182qr261axh, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q6 */                
+txn_id, amount, status           FROM txn          WHERE txn_ref = :ref
+ 
+Plan hash value: 4104823763
+ 
+---------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                          | Name       | Starts | E-Rows | Pstart| Pstop | A-Rows |   A-Time   | Buffers |
+---------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                   |            |      1 |        |       |       |      1 |00:00:00.01 |       4 |
+|   1 |  TABLE ACCESS BY GLOBAL INDEX ROWID| TXN        |      1 |      1 | ROWID | ROWID |      1 |00:00:00.01 |       4 |
+|*  2 |   INDEX UNIQUE SCAN                | TXN_REF_UK |      1 |      1 |       |       |      1 |00:00:00.01 |       3 |
+---------------------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (VARCHAR2(30), CSID=873): 'GEN-000005000000'
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("TXN_REF"=:REF)
+ 

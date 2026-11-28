@@ -1,0 +1,219 @@
+=== 1) Takas dosyası üretimi ===
+Takas dosyası yazıldı: CLEARING_DIR/CARD_CLR_20261028.csv
+  iş günü 2026-10-28, banka CARD işlemi 3812, dosyadaki detay 3809, toplam 34,736,933.06
+  bilerek eklenen farklar: MISSING_IN_FILE=14, AMOUNT_MISMATCH=8, DUPLICATE_IN_FILE=3, MISSING_IN_BANK=8
+    MISSING_IN_FILE   GEN-000009393834  banka tutarı 13,600.48
+    MISSING_IN_FILE   GEN-000009394242  banka tutarı 8,050.26
+    DUPLICATE_IN_FILE GEN-000009394407  tutar 10,000.54
+    AMOUNT_MISMATCH   GEN-000009394453  banka 7,400.58 / dosya 8,140.64
+    DUPLICATE_IN_FILE GEN-000009394577  tutar 6,510.28
+    AMOUNT_MISMATCH   GEN-000009394653  banka 10,340.01 / dosya 10,650.21
+    AMOUNT_MISMATCH   GEN-000009394685  banka 9,240.57 / dosya 9,979.82
+    MISSING_IN_FILE   GEN-000009395363  banka tutarı 4,560.17
+    AMOUNT_MISMATCH   GEN-000009395462  banka 14,800.67 / dosya 15,688.71
+    MISSING_IN_FILE   GEN-000009395618  banka tutarı 12,420.91
+    AMOUNT_MISMATCH   GEN-000009395716  banka 12,180.64 / dosya 13,642.32
+    AMOUNT_MISMATCH   GEN-000009395721  banka 15,400.58 / dosya 15,554.59
+    MISSING_IN_FILE   GEN-000009396318  banka tutarı 6,670.18
+    DUPLICATE_IN_FILE GEN-000009396556  tutar 16,800.27
+    MISSING_IN_FILE   GEN-000009396962  banka tutarı 14,060.59
+    AMOUNT_MISMATCH   GEN-000009397020  banka 7,440.43 / dosya 7,886.86
+    MISSING_IN_FILE   GEN-000009397803  banka tutarı 17,280.34
+    MISSING_IN_FILE   GEN-000009397843  banka tutarı 4,800.89
+    MISSING_IN_FILE   GEN-000009397930  banka tutarı 10,580.60
+    MISSING_IN_FILE   GEN-000009398265  banka tutarı 8,610.43
+    MISSING_IN_FILE   GEN-000009398490  banka tutarı 15,410.65
+    MISSING_IN_FILE   GEN-000009398549  banka tutarı 5,250.11
+    MISSING_IN_FILE   GEN-000009400031  banka tutarı 9,900.27
+    MISSING_IN_FILE   GEN-000009400999  banka tutarı 103.13
+    AMOUNT_MISMATCH   GEN-000009401315  banka 4,180.74 / dosya 4,473.39
+    MISSING_IN_BANK   OFF-20261028-0001  dosya tutarı 340.94
+    MISSING_IN_BANK   OFF-20261028-0002  dosya tutarı 315.70
+    MISSING_IN_BANK   OFF-20261028-0003  dosya tutarı 506.50
+    MISSING_IN_BANK   OFF-20261028-0004  dosya tutarı 298.74
+    MISSING_IN_BANK   OFF-20261028-0005  dosya tutarı 130.05
+    MISSING_IN_BANK   OFF-20261028-0006  dosya tutarı 279.07
+    MISSING_IN_BANK   OFF-20261028-0007  dosya tutarı 28.81
+    MISSING_IN_BANK   OFF-20261028-0008  dosya tutarı 446.77
+
+=== 2) Mutabakat ===
+Mutabakat: CARD_CLR_20261028.csv  iş günü 2026-10-28  (run 14)
+  AMOUNT_MISMATCH       8  tutar etkisi      -5,032.32
+  DUPLICATE_IN_FILE     3  tutar etkisi     -33,311.09
+  MISSING_IN_BANK       8  tutar etkisi      -2,346.58
+  MISSING_IN_FILE      14  tutar etkisi     131,299.01
+  banka CARD 3812 adet / 34,827,542.08;  dosya detay 3809 adet / 34,736,933.06
+  eşleşen 3790 + MISSING_IN_FILE 14 + AMOUNT_MISMATCH 8 = 3812 (banka sayısı 3812)
+  kontrol toplamı: banka - dosya = 90,609.02;  farkların etkisi = 90,609.02;  fark = 0.00
+  GL 336 o günkü C toplamı = 34,827,542.08;  banka CARD toplamı = 34,827,542.08;  TUTUYOR
+  sonuç: DIFF, 33 fark
+
+>> Run kaydı
+
+K                      V
+---------------------- ------------------------------------------------------------
+file_name              CARD_CLR_20261028.csv
+status                 DIFF
+file_seq               2493
+header_ok / trailer_ok Y / Y
+trailer count/amount   3809 / 34,736,933.06
+file count/amount      3809 / 34,736,933.06
+bank count/amount      3812 / 34,827,542.08
+gl 336 (C) amount      34,827,542.08
+matched / diff         3790 / 33
+
+>> Tür başına fark özeti
+
+DIFF_TYPE              ADET          BANK_TUTAR         DOSYA_TUTAR
+------------------ -------- ------------------- -------------------
+AMOUNT_MISMATCH           8           80,984.22           86,016.54
+DUPLICATE_IN_FILE         3                               33,311.09
+MISSING_IN_BANK           8                                2,346.58
+MISSING_IN_FILE          14          131,299.01
+
+>> İlk 20 fark satırı
+
+DIFF_TYPE          AUTH_REF                 TXN_ID     BANK_AMOUNT     FILE_AMOUNT NETWORK_REF      STATUS
+------------------ -------------------- ---------- --------------- --------------- ---------------- ---------
+AMOUNT_MISMATCH    GEN-000009394453        9394453        7,400.58        8,140.64 NW261028000312   OPEN
+AMOUNT_MISMATCH    GEN-000009394653        9394653       10,340.01       10,650.21 NW261028000405   OPEN
+AMOUNT_MISMATCH    GEN-000009394685        9394685        9,240.57        9,979.82 NW261028000421   OPEN
+AMOUNT_MISMATCH    GEN-000009395462        9395462       14,800.67       15,688.71 NW261028000787   OPEN
+AMOUNT_MISMATCH    GEN-000009395716        9395716       12,180.64       13,642.32 NW261028000901   OPEN
+AMOUNT_MISMATCH    GEN-000009395721        9395721       15,400.58       15,554.59 NW261028000903   OPEN
+AMOUNT_MISMATCH    GEN-000009397020        9397020        7,440.43        7,886.86 NW261028001493   OPEN
+AMOUNT_MISMATCH    GEN-000009401315        9401315        4,180.74        4,473.39 NW261028003411   OPEN
+DUPLICATE_IN_FILE  GEN-000009394407        9394407                       10,000.54 NW261028000291   OPEN
+DUPLICATE_IN_FILE  GEN-000009394577        9394577                        6,510.28 NW261028000366   OPEN
+DUPLICATE_IN_FILE  GEN-000009396556        9396556                       16,800.27 NW261028001290   OPEN
+MISSING_IN_BANK    OFF-20261028-0001                                        340.94 NW261028003813   OPEN
+MISSING_IN_BANK    OFF-20261028-0002                                        315.70 NW261028003814   OPEN
+MISSING_IN_BANK    OFF-20261028-0003                                        506.50 NW261028003815   OPEN
+MISSING_IN_BANK    OFF-20261028-0004                                        298.74 NW261028003816   OPEN
+MISSING_IN_BANK    OFF-20261028-0005                                        130.05 NW261028003817   OPEN
+MISSING_IN_BANK    OFF-20261028-0006                                        279.07 NW261028003818   OPEN
+MISSING_IN_BANK    OFF-20261028-0007                                         28.81 NW261028003819   OPEN
+MISSING_IN_BANK    OFF-20261028-0008                                        446.77 NW261028003820   OPEN
+MISSING_IN_FILE    GEN-000009393834        9393834       13,600.48                                  OPEN
+
+=== 3) Bağımsız doğrulama (paketten bağımsız küme işlemleriyle) ===
+
+DIFF_TYPE            BEKLENEN     GERCEK SONUC
+------------------ ---------- ---------- --------
+AMOUNT_MISMATCH             8          8 TUTUYOR
+DUPLICATE_IN_FILE           3          3 TUTUYOR
+MISSING_IN_BANK             8          8 TUTUYOR
+MISSING_IN_FILE            14         14 TUTUYOR
+
+=== 4) İkinci çağrı (idempotent): sayılar aynı kalmalı ===
+Mutabakat: CARD_CLR_20261028.csv  iş günü 2026-10-28  (run 15)
+  AMOUNT_MISMATCH       8  tutar etkisi      -5,032.32
+  DUPLICATE_IN_FILE     3  tutar etkisi     -33,311.09
+  MISSING_IN_BANK       8  tutar etkisi      -2,346.58
+  MISSING_IN_FILE      14  tutar etkisi     131,299.01
+  banka CARD 3812 adet / 34,827,542.08;  dosya detay 3809 adet / 34,736,933.06
+  eşleşen 3790 + MISSING_IN_FILE 14 + AMOUNT_MISMATCH 8 = 3812 (banka sayısı 3812)
+  kontrol toplamı: banka - dosya = 90,609.02;  farkların etkisi = 90,609.02;  fark = 0.00
+  GL 336 o günkü C toplamı = 34,827,542.08;  banka CARD toplamı = 34,827,542.08;  TUTUYOR
+  sonuç: DIFF, 33 fark
+önce  : AMOUNT_MISMATCH=8, DUPLICATE_IN_FILE=3, MISSING_IN_BANK=8, MISSING_IN_FILE=14
+sonra : AMOUNT_MISMATCH=8, DUPLICATE_IN_FILE=3, MISSING_IN_BANK=8, MISSING_IN_FILE=14
+run_id 14 -> 15 (eski run silinip yenisi yazıldı), aynı dosya için run sayısı: 1
+sonuç: AYNI (idempotent)
+
+=== 5) Bozuk dosyalar: REJECTED ===
+Takas dosyası yazıldı: CLEARING_DIR/CARD_CLR_20261028_BAD.csv  (BOZUK: TRAILER_COUNT)
+  iş günü 2026-10-28, banka CARD işlemi 3812, dosyadaki detay 3809, toplam 34,736,933.06
+  bilerek eklenen farklar: MISSING_IN_FILE=14, AMOUNT_MISMATCH=8, DUPLICATE_IN_FILE=3, MISSING_IN_BANK=8
+    MISSING_IN_FILE   GEN-000009393834  banka tutarı 13,600.48
+    MISSING_IN_FILE   GEN-000009394242  banka tutarı 8,050.26
+    DUPLICATE_IN_FILE GEN-000009394407  tutar 10,000.54
+    AMOUNT_MISMATCH   GEN-000009394453  banka 7,400.58 / dosya 8,140.64
+    DUPLICATE_IN_FILE GEN-000009394577  tutar 6,510.28
+    AMOUNT_MISMATCH   GEN-000009394653  banka 10,340.01 / dosya 10,650.21
+    AMOUNT_MISMATCH   GEN-000009394685  banka 9,240.57 / dosya 9,979.82
+    MISSING_IN_FILE   GEN-000009395363  banka tutarı 4,560.17
+    AMOUNT_MISMATCH   GEN-000009395462  banka 14,800.67 / dosya 15,688.71
+    MISSING_IN_FILE   GEN-000009395618  banka tutarı 12,420.91
+    AMOUNT_MISMATCH   GEN-000009395716  banka 12,180.64 / dosya 13,642.32
+    AMOUNT_MISMATCH   GEN-000009395721  banka 15,400.58 / dosya 15,554.59
+    MISSING_IN_FILE   GEN-000009396318  banka tutarı 6,670.18
+    DUPLICATE_IN_FILE GEN-000009396556  tutar 16,800.27
+    MISSING_IN_FILE   GEN-000009396962  banka tutarı 14,060.59
+    AMOUNT_MISMATCH   GEN-000009397020  banka 7,440.43 / dosya 7,886.86
+    MISSING_IN_FILE   GEN-000009397803  banka tutarı 17,280.34
+    MISSING_IN_FILE   GEN-000009397843  banka tutarı 4,800.89
+    MISSING_IN_FILE   GEN-000009397930  banka tutarı 10,580.60
+    MISSING_IN_FILE   GEN-000009398265  banka tutarı 8,610.43
+    MISSING_IN_FILE   GEN-000009398490  banka tutarı 15,410.65
+    MISSING_IN_FILE   GEN-000009398549  banka tutarı 5,250.11
+    MISSING_IN_FILE   GEN-000009400031  banka tutarı 9,900.27
+    MISSING_IN_FILE   GEN-000009400999  banka tutarı 103.13
+    AMOUNT_MISMATCH   GEN-000009401315  banka 4,180.74 / dosya 4,473.39
+    MISSING_IN_BANK   OFF-20261028-0001  dosya tutarı 340.94
+    MISSING_IN_BANK   OFF-20261028-0002  dosya tutarı 315.70
+    MISSING_IN_BANK   OFF-20261028-0003  dosya tutarı 506.50
+    MISSING_IN_BANK   OFF-20261028-0004  dosya tutarı 298.74
+    MISSING_IN_BANK   OFF-20261028-0005  dosya tutarı 130.05
+    MISSING_IN_BANK   OFF-20261028-0006  dosya tutarı 279.07
+    MISSING_IN_BANK   OFF-20261028-0007  dosya tutarı 28.81
+    MISSING_IN_BANK   OFF-20261028-0008  dosya tutarı 446.77
+Takas dosyası yazıldı: CLEARING_DIR/CARD_CLR_20261028_BADHDR.csv  (BOZUK: HEADER_DATE)
+  iş günü 2026-10-28, banka CARD işlemi 3812, dosyadaki detay 3809, toplam 34,736,933.06
+  bilerek eklenen farklar: MISSING_IN_FILE=14, AMOUNT_MISMATCH=8, DUPLICATE_IN_FILE=3, MISSING_IN_BANK=8
+    MISSING_IN_FILE   GEN-000009393834  banka tutarı 13,600.48
+    MISSING_IN_FILE   GEN-000009394242  banka tutarı 8,050.26
+    DUPLICATE_IN_FILE GEN-000009394407  tutar 10,000.54
+    AMOUNT_MISMATCH   GEN-000009394453  banka 7,400.58 / dosya 8,140.64
+    DUPLICATE_IN_FILE GEN-000009394577  tutar 6,510.28
+    AMOUNT_MISMATCH   GEN-000009394653  banka 10,340.01 / dosya 10,650.21
+    AMOUNT_MISMATCH   GEN-000009394685  banka 9,240.57 / dosya 9,979.82
+    MISSING_IN_FILE   GEN-000009395363  banka tutarı 4,560.17
+    AMOUNT_MISMATCH   GEN-000009395462  banka 14,800.67 / dosya 15,688.71
+    MISSING_IN_FILE   GEN-000009395618  banka tutarı 12,420.91
+    AMOUNT_MISMATCH   GEN-000009395716  banka 12,180.64 / dosya 13,642.32
+    AMOUNT_MISMATCH   GEN-000009395721  banka 15,400.58 / dosya 15,554.59
+    MISSING_IN_FILE   GEN-000009396318  banka tutarı 6,670.18
+    DUPLICATE_IN_FILE GEN-000009396556  tutar 16,800.27
+    MISSING_IN_FILE   GEN-000009396962  banka tutarı 14,060.59
+    AMOUNT_MISMATCH   GEN-000009397020  banka 7,440.43 / dosya 7,886.86
+    MISSING_IN_FILE   GEN-000009397803  banka tutarı 17,280.34
+    MISSING_IN_FILE   GEN-000009397843  banka tutarı 4,800.89
+    MISSING_IN_FILE   GEN-000009397930  banka tutarı 10,580.60
+    MISSING_IN_FILE   GEN-000009398265  banka tutarı 8,610.43
+    MISSING_IN_FILE   GEN-000009398490  banka tutarı 15,410.65
+    MISSING_IN_FILE   GEN-000009398549  banka tutarı 5,250.11
+    MISSING_IN_FILE   GEN-000009400031  banka tutarı 9,900.27
+    MISSING_IN_FILE   GEN-000009400999  banka tutarı 103.13
+    AMOUNT_MISMATCH   GEN-000009401315  banka 4,180.74 / dosya 4,473.39
+    MISSING_IN_BANK   OFF-20261028-0001  dosya tutarı 340.94
+    MISSING_IN_BANK   OFF-20261028-0002  dosya tutarı 315.70
+    MISSING_IN_BANK   OFF-20261028-0003  dosya tutarı 506.50
+    MISSING_IN_BANK   OFF-20261028-0004  dosya tutarı 298.74
+    MISSING_IN_BANK   OFF-20261028-0005  dosya tutarı 130.05
+    MISSING_IN_BANK   OFF-20261028-0006  dosya tutarı 279.07
+    MISSING_IN_BANK   OFF-20261028-0007  dosya tutarı 28.81
+    MISSING_IN_BANK   OFF-20261028-0008  dosya tutarı 446.77
+Mutabakat REJECTED: CARD_CLR_20261028_BAD.csv
+  neden: Trailer sayısı 3810, okunan detay 3809
+Hata yakalandı (CARD_CLR_20261028_BAD.csv): -20305
+  ORA-20305: Takas dosyası reddedildi (CARD_CLR_20261028_BAD.csv): Trailer sayısı 3810, okunan detay 3809
+Mutabakat REJECTED: CARD_CLR_20261028_BADHDR.csv
+  neden: Header tarihi (2026-10-27) iş gününe (2026-10-28) uymuyor
+Hata yakalandı (CARD_CLR_20261028_BADHDR.csv): -20304
+  ORA-20304: Takas dosyası reddedildi (CARD_CLR_20261028_BADHDR.csv): Header tarihi (2026-10-27) iş gününe (2026-10-28) uymuyor
+
+>> 2026-10-28 için tüm run kayıtları
+
+FILE_NAME                        STATUS    H T TRAILER_COUNT FILE_COUNT DIFF_COUNT FARK_SATIRI
+-------------------------------- --------- - - ------------- ---------- ---------- -----------
+CARD_CLR_20261028.csv            DIFF      Y Y          3809       3809         33          33
+CARD_CLR_20261028_BAD.csv        REJECTED  Y N          3810       3809                      0
+CARD_CLR_20261028_BADHDR.csv     REJECTED  N Y          3809       3809                      0
+
+>> REJECTED nedenleri
+
+FILE_NAME                        ERROR_TEXT
+-------------------------------- --------------------------------------------------------------------------------------------------------------
+CARD_CLR_20261028_BAD.csv        Trailer sayısı 3810, okunan detay 3809
+CARD_CLR_20261028_BADHDR.csv     Header tarihi (2026-10-27) iş gününe (2026-10-28) uymuyor

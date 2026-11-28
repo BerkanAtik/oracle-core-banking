@@ -1,0 +1,115 @@
+{
+  "label": "eod_summary",
+  "measured_at": "2026-11-27T17:18:17",
+  "runs": 5,
+  "queries": {
+    "Q1": {
+      "title": "Hesap ekstresi (3 ay)",
+      "rows": 18,
+      "elapsed_ms_median": 0.37,
+      "elapsed_ms_all": [
+        0.38,
+        0.35,
+        0.37,
+        0.32,
+        0.37
+      ],
+      "logical_reads_median": 85,
+      "physical_reads_median": 0
+    },
+    "Q2": {
+      "title": "Aylık işlem raporu (yakın ay)",
+      "rows": 11,
+      "elapsed_ms_median": 59.61,
+      "elapsed_ms_all": [
+        60.46,
+        67.73,
+        59.61,
+        59.06,
+        52.65
+      ],
+      "logical_reads_median": 5678,
+      "physical_reads_median": 0
+    },
+    "Q3": {
+      "title": "Aylık işlem raporu (eski ay)",
+      "rows": 11,
+      "elapsed_ms_median": 69.4,
+      "elapsed_ms_all": [
+        79.88,
+        58.63,
+        69.4,
+        73.3,
+        59.91
+      ],
+      "logical_reads_median": 2101,
+      "physical_reads_median": 0
+    },
+    "Q4": {
+      "title": "Şube özeti (1 ay, TRY)",
+      "rows": 30,
+      "elapsed_ms_median": 785.6,
+      "elapsed_ms_all": [
+        944.44,
+        896.99,
+        771.93,
+        785.6,
+        783.84
+      ],
+      "logical_reads_median": 18362,
+      "physical_reads_median": 18069
+    },
+    "Q5": {
+      "title": "Kasa günlük hareketi",
+      "rows": 1,
+      "elapsed_ms_median": 1.11,
+      "elapsed_ms_all": [
+        0.7,
+        1.13,
+        1.11,
+        1.13,
+        0.58
+      ],
+      "logical_reads_median": 102,
+      "physical_reads_median": 0
+    },
+    "Q6": {
+      "title": "İşlem referansıyla tek kayıt",
+      "rows": 1,
+      "elapsed_ms_median": 0.22,
+      "elapsed_ms_all": [
+        0.16,
+        0.23,
+        0.22,
+        0.22,
+        0.16
+      ],
+      "logical_reads_median": 4,
+      "physical_reads_median": 0
+    },
+    "Q7": {
+      "title": "Şube özeti (gün sonu özetinden)",
+      "rows": 30,
+      "elapsed_ms_median": 0.78,
+      "elapsed_ms_all": [
+        0.78,
+        0.71,
+        1.01,
+        1.3,
+        0.61
+      ],
+      "logical_reads_median": 31,
+      "physical_reads_median": 0
+    }
+  },
+  "segments": {
+    "TXN": {
+      "table_mb": 436.7,
+      "index_mb": 544.1
+    },
+    "LEDGER_ENTRY": {
+      "table_mb": 576.6,
+      "index_mb": 1805.8
+    }
+  }
+}

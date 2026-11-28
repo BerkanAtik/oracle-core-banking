@@ -1,0 +1,32 @@
+SQL_ID  3vh8zczvf7728, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q2 */                
+txn_type, channel, COUNT(*), SUM(amount)           FROM txn          
+WHERE value_date >= :d_from            AND value_date <  :d_to          
+GROUP BY txn_type, channel          ORDER BY 1, 2
+ 
+Plan hash value: 3333004346
+ 
+-----------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                   | Name | Starts | E-Rows | Pstart| Pstop | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+-----------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT            |      |      1 |        |       |       |     11 |00:00:00.05 |    5678 |       |       |          |
+|   1 |  SORT ORDER BY              |      |      1 |     25 |       |       |     11 |00:00:00.05 |    5678 |  2048 |  2048 | 2048  (0)|
+|   2 |   HASH GROUP BY             |      |      1 |     25 |       |       |     11 |00:00:00.05 |    5678 |  1080K|  1080K|          |
+|*  3 |    FILTER                   |      |      1 |        |       |       |    459K|00:00:00.03 |    5678 |       |       |          |
+|   4 |     PARTITION RANGE ITERATOR|      |      1 |    459K|   KEY |   KEY |    459K|00:00:00.02 |    5678 |       |       |          |
+|*  5 |      TABLE ACCESS FULL      | TXN  |      1 |    459K|   KEY |   KEY |    459K|00:00:00.02 |    5678 |       |       |          |
+-----------------------------------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (DATE): 10/01/2026 00:00:00
+   2 - (DATE): 11/01/2026 00:00:00
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   3 - filter(:D_TO>:D_FROM)
+   5 - filter(("VALUE_DATE">=:D_FROM AND "VALUE_DATE"<:D_TO))
+ 

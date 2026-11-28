@@ -1,0 +1,32 @@
+Referans (interest_accrual, 2026-11-27): 150352 satir, toplam 18043685.33                                                                                                                               
+Isinma tamam: 150352 satir okundu.                                                                                                                                                                      
+tur  yontem           elapsed_ms    cpu_ms logical_reads    redo_bytes  executes  dogruluk                                                                                                              
+----------------------------------------------------------------------------------------------------                                                                                                    
+1    READ_ONLY              1220      1230         13364             0         3  OK (150352 satir, 18.043.685,33)                                                                                      
+1    ROW_BY_ROW             3720      3670        963285      89396380    150542  OK (150352 satir, 18.043.685,33)                                                                                      
+1    BULK_FORALL            1690      1630        486147      20740956        23  OK (150352 satir, 18.043.685,33)                                                                                      
+1    INSERT_SELECT          1770      1750        636498      20771216        35  OK (150352 satir, 18.043.685,33)                                                                                      
+2    READ_ONLY              1230      1190         13364             0         4  OK (150352 satir, 18.043.685,33)                                                                                      
+2    ROW_BY_ROW             3700      3660        961306      89436920    150359  OK (150352 satir, 18.043.685,33)                                                                                      
+2    BULK_FORALL            1670      1670        486142      20740928        23  OK (150352 satir, 18.043.685,33)                                                                                      
+2    INSERT_SELECT          1750      1730        636421      20719188        30  OK (150352 satir, 18.043.685,33)                                                                                      
+3    READ_ONLY              1220      1230         13364             0         3  OK (150352 satir, 18.043.685,33)                                                                                      
+3    ROW_BY_ROW             3750      3740        961315      89454012    150359  OK (150352 satir, 18.043.685,33)                                                                                      
+3    BULK_FORALL            1780      1730        487326      20758972        23  OK (150352 satir, 18.043.685,33)                                                                                      
+3    INSERT_SELECT          1820      1800        636454      20736500        30  OK (150352 satir, 18.043.685,33)                                                                                      
+Ozet: 3 turun medyani                                                                                                                                                                                   
+yontem                elapsed_ms    cpu_ms logical_reads    redo_bytes  executes                                                                                                                        
+--------------------------------------------------------------------------------                                                                                                                        
+READ_ONLY                   1220      1230         13364             0         3                                                                                                                        
+ROW_BY_ROW                  3720      3670        961315      89436920    150359                                                                                                                        
+BULK_FORALL                 1690      1670        486147      20740956        23                                                                                                                        
+INSERT_SELECT               1770      1750        636454      20736500        30                                                                                                                        
+Genel dogruluk: OK                                                                                                                                                                                      
+
+KONTROL                                                                                                                                                                                                 
+--------------------------------------------------------------------                                                                                                                                    
+bench_accrual tablo sayisi: 0                                                                                                                                                                           
+
+KONTROL                                                                                                                                                                                                 
+--------------------------------------------------------------                                                                                                                                          
+INVALID nesne sayisi: 0                                                                                                                                                                                 

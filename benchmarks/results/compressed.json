@@ -1,0 +1,101 @@
+{
+  "label": "compressed",
+  "measured_at": "2026-11-27T16:00:40",
+  "runs": 5,
+  "queries": {
+    "Q1": {
+      "title": "Hesap ekstresi (3 ay)",
+      "rows": 18,
+      "elapsed_ms_median": 0.24,
+      "elapsed_ms_all": [
+        0.48,
+        0.28,
+        0.24,
+        0.23,
+        0.22
+      ],
+      "logical_reads_median": 85,
+      "physical_reads_median": 0
+    },
+    "Q2": {
+      "title": "Aylık işlem raporu (yakın ay)",
+      "rows": 11,
+      "elapsed_ms_median": 52.82,
+      "elapsed_ms_all": [
+        94.05,
+        52.54,
+        54.99,
+        52.82,
+        51.8
+      ],
+      "logical_reads_median": 5678,
+      "physical_reads_median": 0
+    },
+    "Q3": {
+      "title": "Aylık işlem raporu (eski ay)",
+      "rows": 11,
+      "elapsed_ms_median": 63.28,
+      "elapsed_ms_all": [
+        92.74,
+        61.42,
+        68.13,
+        63.27,
+        63.28
+      ],
+      "logical_reads_median": 2101,
+      "physical_reads_median": 0
+    },
+    "Q4": {
+      "title": "Şube özeti (1 ay, TRY)",
+      "rows": 30,
+      "elapsed_ms_median": 906.33,
+      "elapsed_ms_all": [
+        976.54,
+        943.67,
+        855.86,
+        881.97,
+        906.33
+      ],
+      "logical_reads_median": 18362,
+      "physical_reads_median": 16581
+    },
+    "Q5": {
+      "title": "Kasa günlük hareketi",
+      "rows": 1,
+      "elapsed_ms_median": 0.69,
+      "elapsed_ms_all": [
+        0.69,
+        0.88,
+        0.76,
+        0.52,
+        0.51
+      ],
+      "logical_reads_median": 102,
+      "physical_reads_median": 0
+    },
+    "Q6": {
+      "title": "İşlem referansıyla tek kayıt",
+      "rows": 1,
+      "elapsed_ms_median": 0.13,
+      "elapsed_ms_all": [
+        0.15,
+        0.12,
+        0.11,
+        0.21,
+        0.13
+      ],
+      "logical_reads_median": 4,
+      "physical_reads_median": 0
+    }
+  },
+  "segments": {
+    "TXN": {
+      "table_mb": 436.7,
+      "index_mb": 543.1
+    },
+    "LEDGER_ENTRY": {
+      "table_mb": 576.6,
+      "index_mb": 2215.8
+    }
+  }
+}

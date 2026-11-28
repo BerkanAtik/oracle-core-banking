@@ -1,0 +1,49 @@
+SQL_ID  644hgwtxbcsss, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q4 */                
+b.branch_code, b.branch_name,                SUM(CASE WHEN le.dc_flag = 
+'C' THEN le.amount ELSE 0 END),                SUM(CASE WHEN le.dc_flag 
+= 'D' THEN le.amount ELSE 0 END),                COUNT(*)           
+FROM ledger_entry le           JOIN account a ON a.account_id = 
+le.account_id           JOIN branch  b ON b.branch_id  = a.branch_id    
+      WHERE le.entry_at >= :d_from            AND le.entry_at <  :d_to  
+          AND le.currency_code = 'TRY'          GROUP BY b.branch_code, 
+b.branch_name          ORDER BY 1
+ 
+Plan hash value: 890936972
+ 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                       | Name         | Starts | E-Rows | Pstart| Pstop | A-Rows |   A-Time   | Buffers | Reads  | Writes |  OMem |  1Mem | Used-Mem | Used-Tmp|
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                |              |      1 |        |       |       |     30 |00:00:00.78 |   18362 |  18069 |   4867 |       |       |          |         |
+|   1 |  SORT ORDER BY                  |              |      1 |     30 |       |       |     30 |00:00:00.78 |   18362 |  18069 |   4867 |  4096 |  4096 | 4096  (0)|         |
+|   2 |   HASH GROUP BY                 |              |      1 |     30 |       |       |     30 |00:00:00.78 |   18362 |  18069 |   4867 |   901K|   901K|          |         |
+|*  3 |    HASH JOIN                    |              |      1 |     30 |       |       |     30 |00:00:00.78 |   18362 |  18069 |   4867 |  1298K|  1298K| 1510K (0)|         |
+|   4 |     VIEW                        | VW_GBC_10    |      1 |     30 |       |       |     30 |00:00:00.78 |   18356 |  18069 |   4867 |       |       |          |         |
+|   5 |      HASH GROUP BY              |              |      1 |     30 |       |       |     30 |00:00:00.78 |   18356 |  18069 |   4867 |  1041K|  1041K|          |         |
+|*  6 |       FILTER                    |              |      1 |        |       |       |    477K|00:00:00.69 |   18356 |  18069 |   4867 |       |       |          |         |
+|*  7 |        HASH JOIN                |              |      1 |    250K|       |       |    477K|00:00:00.65 |   18356 |  18069 |   4867 |    83M|  9033K|   19M (1)|      40M|
+|   8 |         TABLE ACCESS FULL       | ACCOUNT      |      1 |   1500K|       |       |   1500K|00:00:00.12 |   13205 |  13202 |      0 |       |       |          |         |
+|   9 |         PARTITION RANGE ITERATOR|              |      1 |    477K|   KEY |   KEY |    477K|00:00:00.12 |    5151 |      0 |      0 |       |       |          |         |
+|* 10 |          TABLE ACCESS FULL      | LEDGER_ENTRY |      1 |    477K|   KEY |   KEY |    477K|00:00:00.08 |    5151 |      0 |      0 |       |       |          |         |
+|  11 |     TABLE ACCESS FULL           | BRANCH       |      1 |     30 |       |       |     30 |00:00:00.01 |       6 |      0 |      0 |       |       |          |         |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (DATE): 10/01/2026 00:00:00
+   2 - (DATE): 11/01/2026 00:00:00
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   3 - access("B"."BRANCH_ID"="ITEM_1")
+   6 - filter(:D_TO>:D_FROM)
+   7 - access("A"."ACCOUNT_ID"="LE"."ACCOUNT_ID")
+  10 - filter(("LE"."ACCOUNT_ID" IS NOT NULL AND "LE"."CURRENCY_CODE"='TRY' AND "LE"."ENTRY_AT">=:D_FROM AND "LE"."ENTRY_AT"<:D_TO))
+ 
+Note
+-----
+   - this is an adaptive plan
+ 

@@ -1,0 +1,101 @@
+{
+  "label": "before",
+  "measured_at": "2026-11-27T04:38:23",
+  "runs": 5,
+  "queries": {
+    "Q1": {
+      "title": "Hesap ekstresi (3 ay)",
+      "rows": 18,
+      "elapsed_ms_median": 0.21,
+      "elapsed_ms_all": [
+        0.27,
+        0.25,
+        0.21,
+        0.21,
+        0.19
+      ],
+      "logical_reads_median": 79,
+      "physical_reads_median": 0
+    },
+    "Q2": {
+      "title": "Aylık işlem raporu (yakın ay)",
+      "rows": 11,
+      "elapsed_ms_median": 489.92,
+      "elapsed_ms_all": [
+        437.3,
+        472.0,
+        499.21,
+        496.98,
+        489.92
+      ],
+      "logical_reads_median": 117676,
+      "physical_reads_median": 117643
+    },
+    "Q3": {
+      "title": "Aylık işlem raporu (eski ay)",
+      "rows": 11,
+      "elapsed_ms_median": 472.47,
+      "elapsed_ms_all": [
+        537.05,
+        502.25,
+        472.47,
+        469.09,
+        468.61
+      ],
+      "logical_reads_median": 117676,
+      "physical_reads_median": 117643
+    },
+    "Q4": {
+      "title": "Şube özeti (1 ay, TRY)",
+      "rows": 30,
+      "elapsed_ms_median": 1458.72,
+      "elapsed_ms_all": [
+        1458.72,
+        1453.31,
+        1424.66,
+        1497.2,
+        1491.3
+      ],
+      "logical_reads_median": 120952,
+      "physical_reads_median": 125397
+    },
+    "Q5": {
+      "title": "Kasa günlük hareketi",
+      "rows": 1,
+      "elapsed_ms_median": 520.29,
+      "elapsed_ms_all": [
+        519.43,
+        520.29,
+        542.65,
+        537.79,
+        509.28
+      ],
+      "logical_reads_median": 107740,
+      "physical_reads_median": 107700
+    },
+    "Q6": {
+      "title": "İşlem referansıyla tek kayıt",
+      "rows": 1,
+      "elapsed_ms_median": 0.17,
+      "elapsed_ms_all": [
+        0.17,
+        0.13,
+        0.1,
+        0.17,
+        0.17
+      ],
+      "logical_reads_median": 4,
+      "physical_reads_median": 0
+    }
+  },
+  "segments": {
+    "TXN": {
+      "table_mb": 924.0,
+      "index_mb": 412.1
+    },
+    "LEDGER_ENTRY": {
+      "table_mb": 858.0,
+      "index_mb": 1378.0
+    }
+  }
+}

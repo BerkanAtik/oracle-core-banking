@@ -77,12 +77,25 @@ CREATE OR REPLACE PROCEDURE generate_data (
         FOR c IN (SELECT table_name, constraint_name
                     FROM user_constraints
                    WHERE constraint_type = 'R'
-                     AND table_name IN ('CUSTOMER', 'ACCOUNT', 'TXN', 'LEDGER_ENTRY'))
+                     AND table_name IN ('CUSTOMER', 'ACCOUNT', 'TXN', 'LEDGER_ENTRY',
+                                      'INTEREST_ACCRUAL', 'INTEREST_PAYMENT'))
         LOOP
             EXECUTE IMMEDIATE 'ALTER TABLE ' || c.table_name || ' ' || p_action
                            || ' CONSTRAINT ' || c.constraint_name;
         END LOOP;
     END set_foreign_keys;
+
+    -- Aşama 5'teki denetim tetikleyicileri de kapatılır: açık tetikleyici
+    -- direct-path insert'i engeller ve milyonlarca denetim satırı yazar.
+    -- Toplu yükleme denetim kaydına değil, iş kaydına (bu betik) dayanır.
+    PROCEDURE set_triggers (p_action IN VARCHAR2) IS
+    BEGIN
+        FOR t IN (SELECT DISTINCT table_name FROM user_triggers
+                   WHERE table_name IN ('CUSTOMER', 'ACCOUNT'))
+        LOOP
+            EXECUTE IMMEDIATE 'ALTER TABLE ' || t.table_name || ' ' || p_action || ' ALL TRIGGERS';
+        END LOOP;
+    END set_triggers;
 
     -- Yükleme sırasında id'leri biz veririz (BY DEFAULT); sonra ALWAYS'e
     -- döner ve sayaç en büyük id'nin üstüne taşınır (START WITH LIMIT VALUE).
@@ -110,6 +123,16 @@ BEGIN
 
     -- 1) Temizlik
     set_foreign_keys('DISABLE');
+    set_triggers('DISABLE');
+    -- Veriden türetilen tablolar (Aşama 4 gün sonu, Aşama 6 faiz): veri baştan
+    -- üretilince eski özet ve tahakkuk anlamsızdır. İlk kurulumda bu tablolar
+    -- henüz yoksa döngü boş geçer.
+    FOR t IN (SELECT table_name FROM user_tables
+               WHERE table_name IN ('BRANCH_DAILY_SUMMARY', 'EOD_RUN_LOG', 'INTEREST_ACCRUAL',
+                                    'INTEREST_PAYMENT', 'BATCH_RUN'))
+    LOOP
+        EXECUTE IMMEDIATE 'TRUNCATE TABLE ' || t.table_name;
+    END LOOP;
     EXECUTE IMMEDIATE 'TRUNCATE TABLE ledger_entry';
     EXECUTE IMMEDIATE 'TRUNCATE TABLE txn';
     EXECUTE IMMEDIATE 'TRUNCATE TABLE account';
@@ -352,6 +375,7 @@ BEGIN
     -- 7) Kısıtları geri aç (tüm satırlar doğrulanır), id sayaçlarını ilerlet
     set_identity('ALWAYS');
     set_foreign_keys('ENABLE');
+    set_triggers('ENABLE');
     log_step('FK doğrulama ve identity');
 
     -- 8) Optimizer istatistikleri
@@ -361,7 +385,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         DBMS_OUTPUT.PUT_LINE('HATA: ' || SQLERRM);
-        DBMS_OUTPUT.PUT_LINE('FK''ler kapalı kalmış olabilir; generate_data yeniden çalıştırılınca düzelir.');
+        DBMS_OUTPUT.PUT_LINE('FK''ler ve tetikleyiciler kapalı kalmış olabilir; generate_data yeniden çalıştırılınca düzelir.');
         RAISE;
 END generate_data;
 /

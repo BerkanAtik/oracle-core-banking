@@ -1,0 +1,53 @@
+﻿=== Önce ===
+
+METRIC						       VALUE
+---------------------------------------- -------------------
+GL 381 Gider Tahakkukları                     505,223,189.24
+GL 360 Ödenecek Vergi (stopaj)                          0.00
+Vadeli hesap bakiyeleri toplamı            18,927,400,800.00
+Dönem tahakkuku (1-28 Kasım)                  505,223,189.18
+
+=== Ödeme (COMMIT yok) ===
+Faiz ödemesi 2026-11-01 - 2026-11-28: 150352 hesap, brüt 505,223,191.02, stopaj 75,783,536.74, kuruş farkı -1.78 (DENEME: COMMIT yok)
+
+=== Maliyet (tek işlem) ===
+
+METRIC						       VALUE
+---------------------------------------- -------------------
+Süre (sn)                                              15.38
+Logical read (bin)				    7,484.20
+Redo (MB)					      637.79
+Undo (MB)					      218.89
+
+=== Sonra (ROLLBACK öncesi, aynı işlemin içinden) ===
+
+METRIC						       VALUE
+---------------------------------------- -------------------
+GL 381 (0 olmalı)                                       0.00
+GL 360 stopaj				       75,783,536.74
+Ödenen hesap sayısı                               150,352.00
+Brüt faiz                                     505,223,191.02
+Stopaj					       75,783,536.74
+Net (müşteriye)                               429,439,654.28
+Ödenmemiş satır (0 olmalı)                              0.00
+Vadeli hesap bakiyeleri toplamı            19,356,840,454.28
+
+=== Kontroller (hepsi 0 olmalı) ===
+
+METRIC						       VALUE
+---------------------------------------- -------------------
+Dengesiz ödeme işlemi                                   0.00
+Brüt <> net + stopaj                                    0.00
+Müşteri bacağı <> net                                   0.00
+Hesaba birden çok ödeme                                 0.00
+
+=== ROLLBACK sonrası (ilk hale dönmeli) ===
+
+METRIC						       VALUE
+---------------------------------------- -------------------
+GL 381					      505,223,189.24
+GL 360							0.00
+Ödeme iş listesi satırı                                 0.00
+PAYOUT batch_run satırı                                 0.00
+INT- işlemi                                             0.00
+Vadeli hesap bakiyeleri toplamı            18,927,400,800.00

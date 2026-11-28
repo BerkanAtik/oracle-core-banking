@@ -1,0 +1,37 @@
+SQL_ID  fqxx6u0vktu13, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q1 */                
+le.entry_at, t.txn_type, t.description, le.dc_flag, le.amount           
+FROM ledger_entry le           JOIN txn t ON t.txn_id = le.txn_id       
+   WHERE le.account_id = :acc            AND le.entry_at >= :d_from     
+       AND le.entry_at <  :d_to          ORDER BY le.entry_at
+ 
+Plan hash value: 4115055563
+ 
+--------------------------------------------------------------------------------------------------------------
+| Id  | Operation                      | Name              | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT               |                   |      1 |        |     18 |00:00:00.01 |      79 |
+|*  1 |  FILTER                        |                   |      1 |        |     18 |00:00:00.01 |      79 |
+|   2 |   NESTED LOOPS                 |                   |      1 |      1 |     18 |00:00:00.01 |      79 |
+|   3 |    NESTED LOOPS                |                   |      1 |      1 |     18 |00:00:00.01 |      61 |
+|   4 |     TABLE ACCESS BY INDEX ROWID| LEDGER_ENTRY      |      1 |      1 |     18 |00:00:00.01 |      22 |
+|*  5 |      INDEX RANGE SCAN          | LEDGER_ACCOUNT_IX |      1 |      1 |     18 |00:00:00.01 |       4 |
+|*  6 |     INDEX UNIQUE SCAN          | TXN_PK            |     18 |      1 |     18 |00:00:00.01 |      39 |
+|   7 |    TABLE ACCESS BY INDEX ROWID | TXN               |     18 |      1 |     18 |00:00:00.01 |      18 |
+--------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (NUMBER): 500020
+   2 - (DATE): 08/01/2026 00:00:00
+   3 - (DATE): 11/01/2026 00:00:00
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   1 - filter(:D_TO>:D_FROM)
+   5 - access("LE"."ACCOUNT_ID"=:ACC AND "LE"."ENTRY_AT">=:D_FROM AND "LE"."ENTRY_AT"<:D_TO)
+   6 - access("T"."TXN_ID"="LE"."TXN_ID")
+ 

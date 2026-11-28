@@ -1,0 +1,31 @@
+SQL_ID  3vh8zczvf7728, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* bench:Q2 */                
+txn_type, channel, COUNT(*), SUM(amount)           FROM txn          
+WHERE value_date >= :d_from            AND value_date <  :d_to          
+GROUP BY txn_type, channel          ORDER BY 1, 2
+ 
+Plan hash value: 3476947671
+ 
+---------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation            | Name | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  |  OMem |  1Mem | Used-Mem |
+---------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT     |      |      1 |        |     11 |00:00:00.49 |     117K|    117K|       |       |          |
+|   1 |  SORT ORDER BY       |      |      1 |     29 |     11 |00:00:00.49 |     117K|    117K|  2048 |  2048 | 2048  (0)|
+|   2 |   HASH GROUP BY      |      |      1 |     29 |     11 |00:00:00.49 |     117K|    117K|  1080K|  1080K|          |
+|*  3 |    FILTER            |      |      1 |        |    459K|00:00:00.55 |     117K|    117K|       |       |          |
+|*  4 |     TABLE ACCESS FULL| TXN  |      1 |    407K|    459K|00:00:00.55 |     117K|    117K|       |       |          |
+---------------------------------------------------------------------------------------------------------------------------
+ 
+Peeked Binds (identified by position):
+--------------------------------------
+ 
+   1 - (DATE): 10/01/2026 00:00:00
+   2 - (DATE): 11/01/2026 00:00:00
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   3 - filter(:D_TO>:D_FROM)
+   4 - filter(("VALUE_DATE">=:D_FROM AND "VALUE_DATE"<:D_TO))
+ 
