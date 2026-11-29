@@ -149,7 +149,7 @@ Betiklerdeki dosya yolları (`C:\app\berka\...`) bu makinenin Oracle kurulumuna 
 
 ## Demo internet şubesi
 
-Veritabanının üstünde çalışan küçük bir web arayüzü ([app/](app/)). "Liman Bank" uydurma bir addır. Müşteri giriş yapar, hesaplarını ve hareketlerini görür, IBAN'a havale gönderir. Havaleyi uygulama değil `TRANSFER_PKG.transfer` yapar. Gönderimden sonra açılan dekontta, veritabanına yazılan borç ve alacak satırları görünür.
+Veritabanının üstünde çalışan küçük bir web arayüzü ([app/](app/)). "Atik Bank" uydurma bir addır. Müşteri giriş yapar, hesaplarını ve hareketlerini görür, IBAN'a havale gönderir. Havaleyi uygulama değil `TRANSFER_PKG.transfer` yapar. Gönderimden sonra açılan dekontta, veritabanına yazılan borç ve alacak satırları görünür.
 
 ![Havale sonrası: hesaplar, işlem sonrası bakiyeli hareketler ve muhasebe satırlarını gösteren dekont](docs/img/web_receipt.png)
 

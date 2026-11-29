@@ -1,4 +1,4 @@
-/* Liman Bank (uydurma ad) — demo internet şubesi
+/* Atik Bank (uydurma ad) — demo internet şubesi
    Renk: kâğıt zemin, petrol mavisi mürekkep; tutarlarda alacak yeşil, borç kırmızı.
    Yazı: Bahnschrift (Windows'ta hazır, DIN ailesi: dekont ve tabela yazısı) başlık ve
    tutarlarda; gövde Segoe UI. Tutarlar tabular rakamla hizalanır. */
@@ -71,7 +71,7 @@ p { margin: 0 0 0.75rem; }
 }
 .logo { flex: none; }
 .logo-bg { fill: var(--logo-bg); }
-.logo-l { stroke: var(--logo-fg); }
+.logo-a { stroke: var(--logo-fg); }
 .logo-wave { stroke: var(--logo-wave); }
 .brand-name {
   font-family: var(--font-display);

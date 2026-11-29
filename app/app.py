@@ -1,7 +1,7 @@
 """
-Liman Bank — demo internet şubesi
+Atik Bank — demo internet şubesi
 
-Bu projenin veritabanının üstünde çalışan küçük bir web arayüzü. "Liman Bank"
+Bu projenin veritabanının üstünde çalışan küçük bir web arayüzü. "Atik Bank"
 uydurma bir addır; müşteriler ve hesaplar sentetiktir.
 
 Para transferini uygulama yapmaz: TRANSFER_PKG.transfer çağrılır. Kilit sırası,
@@ -43,7 +43,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",    # başka siteden gelen POST'a çerez eklenmez
 )
 
-BANK_NAME = "Liman Bank"
+BANK_NAME = "Atik Bank"
 DSN = os.environ.get("BANKDB_DSN", "localhost:1521/FREEPDB1")
 # Hareket geçmişi zengin (maaş, kart, fatura) üç sentetik müşteri
 DEMO_CUSTOMERS = (1074, 2884, 2889)
