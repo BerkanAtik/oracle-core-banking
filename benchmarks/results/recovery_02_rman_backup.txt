@@ -1,0 +1,187 @@
+﻿
+Recovery Manager: Release 23.26.2.0.0 - Production on Sun Nov 29 01:24:38 2026
+Version 23.26.2.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+connected to target database: FREE (DBID=1512624351)
+
+RMAN> # =====================================================================
+2> # Aşama 8: RMAN ile çevrimiçi (veritabanı açıkken) tam yedek
+3> # Ön koşul: 06_recovery/01_enable_archivelog.sql (ARCHIVELOG + FRA)
+4> #   $env:ORACLE_SID='FREE'; $p = (Resolve-Path 06_recovery\02_rman_backup.rman).Path
+5> #   rman target / "cmdfile='$p'"
+6> #   (rman "@06_recovery/..." ya da cmdfile=06_recovery\... çalışmaz: RMAN rakamla
+7> #   başlayan yolu sayı sanır, RMAN-01009. Yol tek tırnak içinde verilir.)
+8> #
+9> # Ayarlar (CONFIGURE kalıcıdır, kontrol dosyasında saklanır):
+10> #   * REDUNDANCY 1: her dosyanın en son 1 yedeği tutulur. Bundan eski
+11> #     yedekler ve artık gerekmeyen arşivler "obsolete" sayılır, DELETE
+12> #     OBSOLETE ile silinir. Üretimde genelde RECOVERY WINDOW (ör. 7 gün):
+13> #     "son 7 günün herhangi bir anına dönebilmeliyim".
+14> #   * CONTROLFILE AUTOBACKUP ON: her yedekte ve yapı değişikliğinde kontrol
+15> #     dosyası + spfile da yedeklenir. Kontrol dosyası kaybolursa yedeklerin
+16> #     nerede olduğu bilgisi de kaybolur; autobackup bunu önler.
+17> #   * COMPRESSED BACKUPSET (BASIC): ek lisans gerektirmeyen sıkıştırma.
+18> #     Boş bloklar zaten yedeğe alınmaz; BASIC kalanını sıkıştırır (CPU'ya karşı disk).
+19> #
+20> # BACKUP DATABASE PLUS ARCHIVELOG: önce arşivler, sonra tüm veri dosyaları
+21> # (CDB$ROOT, PDB$SEED, FREEPDB1), sonra yedek sırasında oluşan arşivler.
+22> # Yedek alınırken veritabanı kullanılmaya devam eder (hot backup):
+23> # tutarsız kopyalanan bloklar geri yüklemede arşivlerle düzeltilir.
+24> # =====================================================================
+25> 
+26> CONFIGURE RETENTION POLICY TO REDUNDANCY 1;
+27> CONFIGURE CONTROLFILE AUTOBACKUP ON;
+28> CONFIGURE DEVICE TYPE DISK BACKUP TYPE TO COMPRESSED BACKUPSET;
+29> CONFIGURE COMPRESSION ALGORITHM 'BASIC';
+30> 
+31> BACKUP DATABASE PLUS ARCHIVELOG TAG 'FULL_ONLINE';
+32> 
+33> # Yedeklerin gerçekten geri yüklenebilir olduğunu dosyalara dokunmadan dener
+34> RESTORE DATABASE VALIDATE;
+35> 
+36> DELETE NOPROMPT OBSOLETE;
+37> 
+38> LIST BACKUP SUMMARY;
+39> REPORT NEED BACKUP;
+40> 
+using target database control file instead of recovery catalog
+new RMAN configuration parameters:
+CONFIGURE RETENTION POLICY TO REDUNDANCY 1;
+new RMAN configuration parameters are successfully stored
+
+new RMAN configuration parameters:
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+new RMAN configuration parameters are successfully stored
+
+new RMAN configuration parameters:
+CONFIGURE DEVICE TYPE DISK BACKUP TYPE TO COMPRESSED BACKUPSET PARALLELISM 1;
+new RMAN configuration parameters are successfully stored
+
+new RMAN configuration parameters:
+CONFIGURE COMPRESSION ALGORITHM 'BASIC' AS OF RELEASE 'DEFAULT' OPTIMIZE FOR LOAD TRUE;
+new RMAN configuration parameters are successfully stored
+
+
+Starting backup at 29-NOV-26
+current log archived
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=59 device type=DISK
+channel ORA_DISK_1: starting compressed archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=224 RECID=1 STAMP=1250558627
+input archived log thread=1 sequence=225 RECID=2 STAMP=1250558680
+channel ORA_DISK_1: starting piece 1 at 29-NOV-26
+channel ORA_DISK_1: finished piece 1 at 29-NOV-26
+piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\BACKUPSET\2026_11_29\O1_MF_ANNNN_FULL_ONLINE_OJPO58X6_.BKP tag=FULL_ONLINE comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 29-NOV-26
+
+Starting backup at 29-NOV-26
+using channel ORA_DISK_1
+channel ORA_DISK_1: starting compressed full datafile backup set
+channel ORA_DISK_1: specifying datafile(s) in backup set
+input datafile file number=00016 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\BANKDB_DATA01.DBF
+input datafile file number=00017 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\UNDOTBS02.DBF
+input datafile file number=00013 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\SYSAUX01.DBF
+input datafile file number=00012 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\SYSTEM01.DBF
+input datafile file number=00015 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\USERS01.DBF
+channel ORA_DISK_1: starting piece 1 at 29-NOV-26
+channel ORA_DISK_1: finished piece 1 at 29-NOV-26
+piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\93D5DDD3FDD34CA4B4B2B24F66708039\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO5B7F_.BKP tag=TAG20261129T012442 comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:01:35
+channel ORA_DISK_1: starting compressed full datafile backup set
+channel ORA_DISK_1: specifying datafile(s) in backup set
+input datafile file number=00001 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\SYSTEM01.DBF
+input datafile file number=00003 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\SYSAUX01.DBF
+input datafile file number=00011 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\UNDOTBS01.DBF
+input datafile file number=00007 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\USERS01.DBF
+channel ORA_DISK_1: starting piece 1 at 29-NOV-26
+channel ORA_DISK_1: finished piece 1 at 29-NOV-26
+piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO89FL_.BKP tag=TAG20261129T012442 comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:25
+channel ORA_DISK_1: starting compressed full datafile backup set
+channel ORA_DISK_1: specifying datafile(s) in backup set
+input datafile file number=00004 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\PDBSEED\SYSAUX01.DBF
+input datafile file number=00002 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\PDBSEED\SYSTEM01.DBF
+input datafile file number=00009 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\PDBSEED\UNDOTBS01.DBF
+channel ORA_DISK_1: starting piece 1 at 29-NOV-26
+channel ORA_DISK_1: finished piece 1 at 29-NOV-26
+piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\C3EC497D50EF4E40BF69A3412285292F\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO92J8_.BKP tag=TAG20261129T012442 comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:15
+Finished backup at 29-NOV-26
+
+Starting backup at 29-NOV-26
+current log archived
+using channel ORA_DISK_1
+channel ORA_DISK_1: starting compressed archived log backup set
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=226 RECID=3 STAMP=1250558817
+channel ORA_DISK_1: starting piece 1 at 29-NOV-26
+channel ORA_DISK_1: finished piece 1 at 29-NOV-26
+piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\BACKUPSET\2026_11_29\O1_MF_ANNNN_FULL_ONLINE_OJPO9KOR_.BKP tag=FULL_ONLINE comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 29-NOV-26
+
+Starting Control File and SPFILE Autobackup at 29-NOV-26
+piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\AUTOBACKUP\2026_11_29\O1_MF_S_1250558818_OJPO9LVP_.BKP comment=NONE
+Finished Control File and SPFILE Autobackup at 29-NOV-26
+
+Starting restore at 29-NOV-26
+using channel ORA_DISK_1
+
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\93D5DDD3FDD34CA4B4B2B24F66708039\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO5B7F_.BKP
+channel ORA_DISK_1: piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\93D5DDD3FDD34CA4B4B2B24F66708039\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO5B7F_.BKP tag=TAG20261129T012442
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:01:45
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO89FL_.BKP
+channel ORA_DISK_1: piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO89FL_.BKP tag=TAG20261129T012442
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:35
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\C3EC497D50EF4E40BF69A3412285292F\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO92J8_.BKP
+channel ORA_DISK_1: piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\C3EC497D50EF4E40BF69A3412285292F\BACKUPSET\2026_11_29\O1_MF_NNNDF_TAG20261129T012442_OJPO92J8_.BKP tag=TAG20261129T012442
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:15
+Finished restore at 29-NOV-26
+
+RMAN retention policy will be applied to the command
+RMAN retention policy is set to redundancy 1
+using channel ORA_DISK_1
+Deleting the following obsolete backups and copies:
+Type                 Key    Completion Time    Filename/Handle
+-------------------- ------ ------------------ --------------------
+Archive Log          1      29-NOV-26          C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\ARCHIVELOG\2026_11_29\O1_MF_1_224_OJPO3MBX_.ARC
+Archive Log          2      29-NOV-26          C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\ARCHIVELOG\2026_11_29\O1_MF_1_225_OJPO58HD_.ARC
+Backup Set           1      29-NOV-26         
+  Backup Piece       1      29-NOV-26          C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\BACKUPSET\2026_11_29\O1_MF_ANNNN_FULL_ONLINE_OJPO58X6_.BKP
+deleted archived log
+archived log file name=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\ARCHIVELOG\2026_11_29\O1_MF_1_224_OJPO3MBX_.ARC RECID=1 STAMP=1250558627
+deleted archived log
+archived log file name=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\ARCHIVELOG\2026_11_29\O1_MF_1_225_OJPO58HD_.ARC RECID=2 STAMP=1250558680
+deleted backup piece
+backup piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\BACKUPSET\2026_11_29\O1_MF_ANNNN_FULL_ONLINE_OJPO58X6_.BKP RECID=1 STAMP=1250558680
+Deleted 3 objects
+
+
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+2       B  F  A DISK        29-NOV-26       1       1       YES        TAG20261129T012442
+3       B  F  A DISK        29-NOV-26       1       1       YES        TAG20261129T012442
+4       B  F  A DISK        29-NOV-26       1       1       YES        TAG20261129T012442
+5       B  A  A DISK        29-NOV-26       1       1       YES        FULL_ONLINE
+6       B  F  A DISK        29-NOV-26       1       1       YES        TAG20261129T012658
+
+RMAN retention policy will be applied to the command
+RMAN retention policy is set to redundancy 1
+Report of files with less than 1 redundant backups
+File #bkps Name
+---- ----- -----------------------------------------------------
+
+Recovery Manager complete.

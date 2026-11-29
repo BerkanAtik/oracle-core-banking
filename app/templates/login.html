@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Giriş{% endblock %}
+{% block body_class %}page-login{% endblock %}
+{% block body %}
+{% include "_site_header.html" %}
+
+<div class="login-band">
+  <div class="login-band-inner">
+    <p class="login-kicker">Bireysel</p>
+    <p class="login-headline">İnternet Şubesi</p>
+  </div>
+</div>
+
+<main class="login">
+  <section class="login-card" aria-labelledby="login-title">
+    <h1 id="login-title">Giriş yap</h1>
+    {% if notice %}<p class="alert alert-info" role="status">{{ notice }}</p>{% endif %}
+    {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('login') }}" class="stack">
+      <label class="field">
+        <span>Müşteri numarası</span>
+        <input name="customer_no" id="customer_no" value="{{ customer_no }}" inputmode="numeric"
+               maxlength="10" autocomplete="username" required{% if not customer_no %} autofocus{% endif %}>
+      </label>
+      <label class="field">
+        <span>Şifre</span>
+        <input name="pin" id="pin" type="password" inputmode="numeric" maxlength="4"
+               autocomplete="current-password" required{% if customer_no %} autofocus{% endif %}>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Giriş yap</button>
+    </form>
+
+    <div class="demo">
+      <h2>Demo müşteriler</h2>
+      <p class="muted small">Şifre, TCKN'nin son 4 hanesidir. Bir müşteriye tıklayınca bilgileri forma yazılır.</p>
+      <ul class="demo-list">
+        {% for d in demo %}
+        <li>
+          <button type="button" class="demo-pick" data-no="{{ d.customer_id }}" data-pin="{{ d.pin }}">
+            <span class="demo-name">{{ d.name }}</span>
+            <span class="demo-meta">No {{ d.customer_id }} · şifre {{ d.pin }}</span>
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <aside class="login-aside" aria-labelledby="sec-title">
+    <h2 id="sec-title">Güvenliğiniz için</h2>
+    <ul class="security-list">
+      <li><strong>Şifrenizi kimseyle paylaşmayın.</strong> {{ BANK_NAME }} sizden telefonla, SMS ya da e-postayla şifre istemez.</li>
+      <li><strong>Adresi kontrol edin.</strong> Giriş yapmadan önce tarayıcının adres çubuğunda bankanın adresini görün; bağlantılara tıklayarak giriş yapmayın.</li>
+      <li><strong>3 yanlış denemede giriş kapanır.</strong> Art arda 3 yanlış şifreden sonra giriş 15 dakika kapalı kalır.</li>
+      <li><strong>Oturum kendiliğinden kapanır.</strong> 10 dakika işlem yapmazsanız güvenliğiniz için çıkış yapılır.</li>
+      <li><strong>İşi bitince çıkış yapın.</strong> Ortak kullanılan bilgisayarlarda "Güvenli çıkış" düğmesini kullanın.</li>
+    </ul>
+  </aside>
+</main>
+
+{% include "_footer.html" %}
+<script>
+  document.querySelectorAll('.demo-pick').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.getElementById('customer_no').value = b.dataset.no;
+      document.getElementById('pin').value = b.dataset.pin;
+      document.querySelector('.login-card .btn-primary').focus();
+    });
+  });
+</script>
+{% endblock %}

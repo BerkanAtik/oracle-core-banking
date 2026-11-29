@@ -1,0 +1,35 @@
+﻿== 1) Başlangıç durumu
+   	     TOPLAM	 HESAP
+   ------------------- ----------
+     18,927,400,800.00	150352
+   DEFTERLE_UYUSMAYAN
+   ------------------
+   		 0
+== 2) Garantili restore point (yalnız FREEPDB1)
+   NAME																 GAR SAAT
+   -------------------------------------------------------------------------------------------------------------------------------- --- --------
+   BEFORE_BAD_BATCH														 YES 01:31:08
+== 3) Hatalı toplu iş: vadeli bakiyeler %10 artırılıp COMMIT ediliyor
+   	     TOPLAM	 HESAP
+   ------------------- ----------
+     20,820,140,880.00	150352
+   DEFTERLE_UYUSMAYAN
+   ------------------
+   	    150352
+== 4) FREEPDB1 restore point anına geri sarılıyor
+   NAME																 OPEN_MODE
+   -------------------------------------------------------------------------------------------------------------------------------- ----------
+   FREEPDB1															 READ WRITE
+   kapatma + geri sarma + açma: 3,2 sn
+== 5) Sonuç: toplam başlangıçtakiyle aynı, defterle uyuşmayan 0 olmalı
+   	     TOPLAM	 HESAP
+   ------------------- ----------
+     18,927,400,800.00	150352
+   DEFTERLE_UYUSMAYAN
+   ------------------
+   		 0
+== Temizlik: restore point kaldırılıyor (flashback logları serbest kalsın)
+   KALAN_RESTORE_POINT
+   -------------------
+   		  0
+== Bitti

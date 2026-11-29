@@ -78,7 +78,8 @@ CREATE OR REPLACE PROCEDURE generate_data (
                     FROM user_constraints
                    WHERE constraint_type = 'R'
                      AND table_name IN ('CUSTOMER', 'ACCOUNT', 'TXN', 'LEDGER_ENTRY',
-                                      'INTEREST_ACCRUAL', 'INTEREST_PAYMENT'))
+                                      'INTEREST_ACCRUAL', 'INTEREST_PAYMENT',
+                                      'AML_ALERT', 'AML_SCENARIO', 'CLEARING_DIFF', 'CUSTOMER_LOGIN'))
         LOOP
             EXECUTE IMMEDIATE 'ALTER TABLE ' || c.table_name || ' ' || p_action
                            || ' CONSTRAINT ' || c.constraint_name;
@@ -124,12 +125,14 @@ BEGIN
     -- 1) Temizlik
     set_foreign_keys('DISABLE');
     set_triggers('DISABLE');
-    -- Veriden türetilen tablolar (Aşama 4 gün sonu, Aşama 6 faiz): veri baştan
-    -- üretilince eski özet ve tahakkuk anlamsızdır. İlk kurulumda bu tablolar
-    -- henüz yoksa döngü boş geçer.
+    -- Veriden türetilen tablolar (Aşama 4 gün sonu, Aşama 6 faiz ve kart takas
+    -- farkları, Aşama 7 AML senaryo/alarm, internet şubesi giriş durumu): veri
+    -- baştan üretilince eskileri anlamsızdır ve eski müşteri/hesap/işlem
+    -- id'lerini gösterir. İlk kurulumda bu tablolar henüz yoksa döngü boş geçer.
     FOR t IN (SELECT table_name FROM user_tables
                WHERE table_name IN ('BRANCH_DAILY_SUMMARY', 'EOD_RUN_LOG', 'INTEREST_ACCRUAL',
-                                    'INTEREST_PAYMENT', 'BATCH_RUN'))
+                                    'INTEREST_PAYMENT', 'BATCH_RUN', 'CLEARING_DIFF',
+                                    'AML_ALERT', 'AML_SCENARIO', 'CUSTOMER_LOGIN'))
     LOOP
         EXECUTE IMMEDIATE 'TRUNCATE TABLE ' || t.table_name;
     END LOOP;

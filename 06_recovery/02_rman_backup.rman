@@ -1,0 +1,39 @@
+# =====================================================================
+# Aşama 8: RMAN ile çevrimiçi (veritabanı açıkken) tam yedek
+# Ön koşul: 06_recovery/01_enable_archivelog.sql (ARCHIVELOG + FRA)
+#   $env:ORACLE_SID='FREE'; $p = (Resolve-Path 06_recovery\02_rman_backup.rman).Path
+#   rman target / "cmdfile='$p'"
+#   (rman "@06_recovery/..." ya da cmdfile=06_recovery\... çalışmaz: RMAN rakamla
+#   başlayan yolu sayı sanır, RMAN-01009. Yol tek tırnak içinde verilir.)
+#
+# Ayarlar (CONFIGURE kalıcıdır, kontrol dosyasında saklanır):
+#   * REDUNDANCY 1: her dosyanın en son 1 yedeği tutulur. Bundan eski
+#     yedekler ve artık gerekmeyen arşivler "obsolete" sayılır, DELETE
+#     OBSOLETE ile silinir. Üretimde genelde RECOVERY WINDOW (ör. 7 gün):
+#     "son 7 günün herhangi bir anına dönebilmeliyim".
+#   * CONTROLFILE AUTOBACKUP ON: her yedekte ve yapı değişikliğinde kontrol
+#     dosyası + spfile da yedeklenir. Kontrol dosyası kaybolursa yedeklerin
+#     nerede olduğu bilgisi de kaybolur; autobackup bunu önler.
+#   * COMPRESSED BACKUPSET (BASIC): ek lisans gerektirmeyen sıkıştırma.
+#     Boş bloklar zaten yedeğe alınmaz; BASIC kalanını sıkıştırır (CPU'ya karşı disk).
+#
+# BACKUP DATABASE PLUS ARCHIVELOG: önce arşivler, sonra tüm veri dosyaları
+# (CDB$ROOT, PDB$SEED, FREEPDB1), sonra yedek sırasında oluşan arşivler.
+# Yedek alınırken veritabanı kullanılmaya devam eder (hot backup):
+# tutarsız kopyalanan bloklar geri yüklemede arşivlerle düzeltilir.
+# =====================================================================
+
+CONFIGURE RETENTION POLICY TO REDUNDANCY 1;
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE DEVICE TYPE DISK BACKUP TYPE TO COMPRESSED BACKUPSET;
+CONFIGURE COMPRESSION ALGORITHM 'BASIC';
+
+BACKUP DATABASE PLUS ARCHIVELOG TAG 'FULL_ONLINE';
+
+# Yedeklerin gerçekten geri yüklenebilir olduğunu dosyalara dokunmadan dener
+RESTORE DATABASE VALIDATE;
+
+DELETE NOPROMPT OBSOLETE;
+
+LIST BACKUP SUMMARY;
+REPORT NEED BACKUP;

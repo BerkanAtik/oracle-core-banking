@@ -1,0 +1,509 @@
+/* Liman Bank (uydurma ad) — demo internet şubesi
+   Renk: kâğıt zemin, petrol mavisi mürekkep; tutarlarda alacak yeşil, borç kırmızı.
+   Yazı: Bahnschrift (Windows'ta hazır, DIN ailesi: dekont ve tabela yazısı) başlık ve
+   tutarlarda; gövde Segoe UI. Tutarlar tabular rakamla hizalanır. */
+
+:root {
+  --ink: #14324a;
+  --ink-soft: #3e5568;
+  --muted: #5d6f7f;
+  --paper: #eef1f4;
+  --surface: #ffffff;
+  --line: #d3dbe2;
+  --credit: #0b7a5e;
+  --debit: #b3261e;
+  --focus: #1d6fd1;
+
+  --font-display: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --radius-s: 4px;
+  --radius-m: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+}
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+
+p { margin: 0 0 0.75rem; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+
+.amount, .num, .account-iban, .ledger-iban, .receipt-meta dd, .date {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Marka ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  --logo-bg: var(--ink);
+  --logo-fg: #fff;
+  --logo-wave: #4fb8a6;
+}
+.logo { flex: none; }
+.logo-bg { fill: var(--logo-bg); }
+.logo-l { stroke: var(--logo-fg); }
+.logo-wave { stroke: var(--logo-wave); }
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand-name b { font-weight: 700; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Form öğeleri ---------- */
+
+.stack { display: grid; gap: 1rem; }
+
+.field { display: grid; gap: 0.35rem; }
+.field > span:first-child { font-weight: 600; font-size: 0.925rem; }
+
+input, select {
+  font: inherit;
+  color: var(--ink);
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #b9c5cf;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--focus); }
+#to_iban { font-family: var(--font-display); letter-spacing: 0.04em; }
+/* IBAN'ın TR kısmı kutunun içinde sabit durur, kullanıcı yalnız rakamları yazar */
+.iban-input { position: relative; display: block; }
+.iban-prefix {
+  position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);
+  font-family: var(--font-display); letter-spacing: 0.04em; font-weight: 600;
+  color: var(--ink); pointer-events: none;
+}
+.iban-input #to_iban { padding-left: 2.5rem; }
+
+.hint { font-size: 0.875rem; color: var(--credit); min-height: 1.3em; }
+.hint.is-warn { color: var(--debit); }
+.field-hint { font-size: 0.825rem; color: var(--muted); }
+
+.btn {
+  font: 600 1rem/1 var(--font-body);
+  border-radius: var(--radius-s);
+  padding: 0.8rem 1.1rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { background: #0d2335; }
+.btn-primary:disabled { opacity: 0.6; cursor: progress; }
+.btn-quiet { background: transparent; color: var(--ink); border-color: var(--line); padding: 0.55rem 0.9rem; }
+.btn-quiet:hover { border-color: var(--ink-soft); }
+.btn-block { width: 100%; }
+a.btn { display: inline-block; text-decoration: none; }
+
+.alert { padding: 0.7rem 0.85rem; border-radius: var(--radius-s); font-size: 0.95rem; }
+.alert-error { background: #fbeceb; color: #7d1a14; border-left: 4px solid var(--debit); }
+.alert-info  { background: #e8f0f8; color: var(--ink); border-left: 4px solid var(--focus); }
+
+/* ---------- Site başlığı ve alt bilgi (giriş, hata sayfası) ---------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.site-header-tag { color: var(--muted); font-size: 0.925rem; }
+
+.site-footer {
+  max-width: 70rem;
+  margin: 3rem auto 0;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.site-footer p { margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.page-home .site-footer, .page-confirm .site-footer { max-width: 82rem; }
+
+/* ---------- Giriş ----------
+   Bankaların giriş sayfası düzeni: üstte koyu bant, giriş kartı bandın
+   üstüne biner; yanında güvenlik uyarıları. */
+
+.login-band { background: var(--ink); color: #fff; }
+.login-band-inner {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem) 7.5rem;
+}
+.login-kicker {
+  margin: 0;
+  color: #9fb2c2;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.login-headline {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 4.5vw, 2.9rem);
+  line-height: 1.05;
+}
+
+.login {
+  max-width: 70rem;
+  margin: -5.5rem auto 0;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  box-shadow: 0 12px 32px -18px rgba(20, 50, 74, 0.45);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+.login-card h1 { font-size: 1.6rem; }
+.login-card .alert { margin-bottom: 1rem; }
+
+.login-aside {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+.login-aside h2 { font-size: 1.15rem; }
+.security-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; }
+.security-list li {
+  position: relative;
+  padding-left: 1.6rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.security-list li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0.3em;
+  width: 0.85rem; height: 0.85rem;
+  border-radius: 50%;
+  border: 2px solid var(--credit);
+  background: radial-gradient(circle, var(--credit) 0 2px, transparent 2.5px);
+}
+.security-list strong { display: block; color: var(--ink); }
+
+.demo { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.demo h2 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+.demo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.demo-pick {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--paper);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.demo-pick:hover { border-color: var(--line); background: #e6ebef; }
+.demo-name { font-weight: 600; }
+.demo-meta { color: var(--muted); font-size: 0.9rem; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+
+/* ---------- Üst bar (giriş sonrası) ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1.25rem);
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--ink);
+  color: #fff;
+}
+.topbar .brand { --logo-bg: #fff; --logo-fg: var(--ink); --logo-wave: #1b8f7c; }
+.topbar-user { margin-left: auto; display: grid; text-align: right; line-height: 1.3; }
+.topbar-name { font-weight: 600; }
+.topbar-last { color: #9fb2c2; font-size: 0.8rem; }
+.topbar .btn-quiet { color: #fff; border-color: #4a6378; }
+.topbar .btn-quiet:hover { border-color: #fff; }
+
+.session-timer {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #4a6378;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.session-label, .session-icon { color: #9fb2c2; }
+.session-timer.is-ending .session-icon { color: #7d1a14; }
+.session-left { font-family: var(--font-display); font-variant-numeric: tabular-nums; min-width: 2.6em; }
+.session-timer.is-ending { background: #fbeceb; border-color: #fbeceb; color: #7d1a14; }
+.session-timer.is-ending .session-label { color: #7d1a14; }
+.session-extend {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Ana sayfa ---------- */
+
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(20rem, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+  max-width: 82rem;
+  margin: 0 auto;
+}
+
+.account-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.account {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "type balance"
+    "iban balance"
+    "branch balance";
+  column-gap: 1rem;
+  padding: 1rem 0.75rem 1rem 1rem;
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid transparent;
+  color: inherit;
+  text-decoration: none;
+}
+.account:hover { background: #e6ebef; }
+.account.is-selected { border-left-color: var(--ink); background: var(--surface); }
+.account-type { grid-area: type; font-weight: 600; }
+.account-iban { grid-area: iban; color: var(--ink-soft); letter-spacing: 0.03em; }
+.account-branch { grid-area: branch; color: var(--muted); font-size: 0.875rem; }
+.account-balance { grid-area: balance; align-self: center; text-align: right; white-space: nowrap; }
+.account-balance .amount { font-size: clamp(1.35rem, 2.6vw, 1.9rem); font-weight: 600; }
+.ccy { color: var(--muted); font-family: var(--font-display); }
+
+.moves { margin-top: 2.5rem; }
+.moves-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.moves-head a { color: var(--focus); font-size: 0.925rem; }
+.moves-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.moves-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.moves-table th.num { text-align: right; }
+.moves-table td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.moves-table .date { white-space: nowrap; color: var(--ink-soft); width: 9.5rem; }
+.move-type { font-weight: 600; }
+.move-desc { display: block; color: var(--muted); font-size: 0.875rem; }
+.num { text-align: right; white-space: nowrap; }
+.credit { color: var(--credit); }
+.debit { color: var(--debit); }
+.moves-table tr.is-new td { background: #e4f2ec; }
+.moves-table tr:focus { outline: none; }
+.moves-table tr:focus-visible td { background: #e8f0f8; }
+.moves-table tr:focus-visible td:first-child { box-shadow: inset 4px 0 0 var(--focus); padding-left: 0.75rem; }
+.th-sub { display: block; font-weight: 400; }
+.move-amount { display: block; font-weight: 600; }
+.move-balance { display: block; color: var(--muted); font-size: 0.8rem; }
+.more-wrap { margin: 1.25rem 0 0; text-align: center; }
+.more-wrap .btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+
+/* ---------- Yan sütun ---------- */
+
+.col-side { display: grid; gap: 1.5rem; align-content: start; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 1.5rem;
+}
+
+.targets { margin-top: 1.25rem; }
+.targets ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.target-pick {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--paper);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.target-pick:hover { border-color: var(--line); }
+.target-pick span { font-family: var(--font-display); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ---------- Dekont: projenin göstermek istediği şey burada ----------
+   Üst ve alt kenarı yırtma payı gibi tırtıklı; içinde veritabanına
+   yazılan borç ve alacak satırları. */
+
+.receipt {
+  --tooth: 9px;
+  background: var(--surface);
+  padding: 1.75rem 1.5rem 1.5rem;
+  position: relative;
+  filter: drop-shadow(0 1px 0 var(--line)) drop-shadow(0 -1px 0 var(--line));
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) top / 18px var(--tooth) repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) bottom / 18px var(--tooth) repeat-x,
+    linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--tooth)) no-repeat;
+          mask:
+    radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) top / 18px var(--tooth) repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) bottom / 18px var(--tooth) repeat-x,
+    linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--tooth)) no-repeat;
+}
+.receipt:focus { outline: none; }
+.receipt:focus-visible { outline: 3px solid var(--focus); }
+.receipt h2 { color: var(--credit); margin-bottom: 0.25rem; }
+.receipt-amount { margin-bottom: 1rem; }
+.receipt-amount .amount { font-size: 2.6rem; font-weight: 600; line-height: 1; }
+
+.receipt-meta { margin: 0; display: grid; gap: 0.3rem; font-size: 0.9rem; }
+.receipt-meta div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dashed var(--line); padding-bottom: 0.3rem; }
+.receipt-meta dt { color: var(--muted); }
+.receipt-meta dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+
+.ledger { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.ledger th, .ledger td { padding: 0.55rem 0.25rem; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.ledger th { width: 4.5rem; font-family: var(--font-display); font-weight: 600; }
+.ledger .num { text-align: right; font-weight: 600; }
+.ledger-owner { display: block; font-weight: 600; }
+.ledger-iban { display: block; color: var(--muted); font-size: 0.8rem; }
+
+.balance-check {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  background: #fbeceb;
+  color: var(--debit);
+  border-radius: var(--radius-s);
+}
+.balance-check.is-ok { background: #e4f2ec; color: var(--credit); }
+.receipt-actions { margin: 1rem 0 0; }
+
+/* ---------- Havale onayı ---------- */
+
+.confirm { max-width: 36rem; margin: 0 auto; padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2.5rem) 0; }
+.steps { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: 0.9rem; }
+.steps li { color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
+.steps li + li::before { content: ""; width: 1.5rem; height: 1px; background: var(--line); }
+.steps li.is-current { color: var(--ink); font-weight: 600; }
+.confirm h1 { font-size: 1.4rem; }
+.confirm-amount { margin: 0.5rem 0 1.25rem; }
+.confirm-amount .amount { font-size: 2.6rem; font-weight: 600; line-height: 1; }
+.confirm-list { margin: 0 0 1rem; display: grid; }
+.confirm-list div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.confirm-list div:first-child { border-top: 1px solid var(--line); }
+.confirm-list dt { color: var(--muted); flex: none; }
+.confirm-list dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.iban-text { display: block; font-family: var(--font-display); font-variant-numeric: tabular-nums; font-weight: 400; color: var(--ink-soft); letter-spacing: 0.03em; }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+.confirm-actions .btn-primary { flex: 1 1 14rem; }
+.confirm-actions .btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+
+/* ---------- Hata sayfası ---------- */
+
+.error-page { max-width: 36rem; margin: clamp(2rem, 6vw, 4rem) auto 0; padding: 0 clamp(1rem, 4vw, 2.5rem); }
+.error-page code { font-size: 0.85em; }
+
+/* Dekont gelince tek bir kısa hareket: kâğıt yukarı çıkar */
+@media (prefers-reduced-motion: no-preference) {
+  .receipt { animation: receipt-in 420ms cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes receipt-in {
+    from { transform: translateY(14px); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+  }
+}
+
+/* ---------- Telefon ---------- */
+
+@media (max-width: 860px) {
+  .login { grid-template-columns: 1fr; }
+  .home { grid-template-columns: 1fr; }
+  .topbar-name { font-size: 0.9rem; }
+}
+
+@media (max-width: 560px) {
+  .site-header-tag { display: none; }
+  .topbar-user, .session-label { display: none; }
+  .session-timer { margin-left: auto; }
+  .brand-name { font-size: 1.2rem; }
+}
+
+@media (max-width: 480px) {
+  .account { grid-template-columns: 1fr; grid-template-areas: "type" "iban" "branch" "balance"; }
+  .account-balance { text-align: left; margin-top: 0.35rem; }
+  .moves-table .date { width: auto; white-space: normal; font-size: 0.85rem; }
+  .moves-table th:first-child, .moves-table td:first-child { padding-left: 0; }
+  .moves-table th:last-child, .moves-table td:last-child { padding-right: 0; }
+  .topbar .btn-quiet { padding: 0.5rem 0.7rem; font-size: 0.9rem; }
+}
+
+/* ---------- Yazdırma: yalnız dekont ---------- */
+
+@media print {
+  body { background: #fff; }
+  .topbar, .col-main, .col-side > .panel, .site-footer, .receipt-actions { display: none !important; }
+  .home { display: block; padding: 0; }
+  .receipt { -webkit-mask: none; mask: none; filter: none; animation: none; border: 1px solid #999; }
+}

@@ -1,0 +1,59 @@
+﻿
+===== 1) FLASHBACK QUERY: bir hesabın geçmiş bakiyesi =====
+>> A hesabının bakiyesi dört farklı anda (AS OF SCN)
+
+ANLIK			       BALANCE
+---------------------- ---------------
+işlemlerden önce             43,435.91
+1.000 TL sonrası             42,435.91
+250 TL sonrası               42,185.91
+şimdi (iade sonrası)         43,435.91
+
+>> Satırın sürümleri (VERSIONS BETWEEN): her COMMIT edilmiş değişiklik bir satır
+
+ SCN_FARKI OP	       BALANCE
+---------- --- ---------------
+		     43,435.91
+	 3 U	     42,435.91
+	 6 U	     42,185.91
+	 9 U	     43,435.91
+
+>> Aynı soru defterden (kalıcı yöntem): bakiye - o andan sonraki hareketler
+
+	BALANCE
+---------------
+      43,435.91
+
+===== 2) FLASHBACK TABLE: yanlışlıkla silinen faiz tarifesi =====
+>> Önce
+
+TARIFE_SATIRI
+-------------
+	    3
+>> Hatalı DELETE + COMMIT sonrası
+
+TARIFE_SATIRI
+-------------
+	    0
+>> FLASHBACK TABLE sonrası
+
+TARIFE_SATIRI
+-------------
+	    3
+>> Güvenlik kopyasıyla fark (0 olmalı: satırlar birebir aynı)
+
+      FARK
+----------
+	 0
+
+===== 3) FLASHBACK DROP: silinen tabloyu geri getirme =====
+>> DROP sonrası geri dönüşüm kutusu
+
+ORIGINAL_NAME	     OBJECT_NAME		      OPERATION DROPTIME
+-------------------- -------------------------------- --------- -------------------
+FB_DEMO_BRANCH	     BIN$Kvjd2ElvQFekqz3mG8HTyA==$0   DROP	2026-11-29:01:29:55
+>> Geri gelen tablo
+
+GERI_GELEN   ORIJINAL
+---------- ----------
+	30	   30

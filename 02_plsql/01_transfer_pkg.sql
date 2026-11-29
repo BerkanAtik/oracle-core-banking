@@ -1,5 +1,5 @@
 -- =====================================================================
--- TRANSFER_PKG: para yatırma ve hesaplar arası havale
+-- TRANSFER_PKG: para yatırma, hesaplar arası havale ve ters kayıt
 -- BANKDB kullanıcısıyla çalıştırılır. CREATE OR REPLACE olduğu için
 -- istenildiği kadar yeniden çalıştırılabilir.
 --
@@ -9,21 +9,27 @@
 --   * Prosedürler COMMIT yapmaz; işlemi çağıran bitirir (COMMIT/ROLLBACK).
 --     Hata olursa prosedür kendi yaptığını savepoint'e geri alır.
 --   * Aynı txn_ref ikinci kez gelirse yeni işlem açılmaz, ilk işlemin id'si
---     döner (idempotency).
+--     döner (idempotency). Referans aynı ama istek farklıysa (başka tutar,
+--     başka hesap) reddedilir: farklı bir isteğe "yapıldı" denmemeli.
 --   * Hesap satırları SELECT ... FOR UPDATE ile, her zaman küçük
 --     account_id'den büyüğe doğru kilitlenir (deadlock önleme).
+--   * Muhasebe kaydı silinmez ve değiştirilmez. Hatalı işlem ters kayıtla
+--     (reverse_txn) iptal edilir: satırlar ters yönde yeniden yazılır.
 -- =====================================================================
 
 CREATE OR REPLACE PACKAGE transfer_pkg AS
 
     -- Çağıranın yakalayabileceği hata kodları
-    c_err_amount       CONSTANT PLS_INTEGER := -20001;   -- tutar geçersiz
-    c_err_not_found    CONSTANT PLS_INTEGER := -20002;   -- hesap yok
-    c_err_not_active   CONSTANT PLS_INTEGER := -20003;   -- hesap aktif değil
-    c_err_currency     CONSTANT PLS_INTEGER := -20004;   -- para birimleri farklı
-    c_err_funds        CONSTANT PLS_INTEGER := -20005;   -- yetersiz bakiye
-    c_err_same_account CONSTANT PLS_INTEGER := -20006;   -- gönderen = alıcı
-    c_err_gl_missing   CONSTANT PLS_INTEGER := -20007;   -- iç hesap tanımlı değil
+    c_err_amount         CONSTANT PLS_INTEGER := -20001;   -- tutar geçersiz
+    c_err_not_found      CONSTANT PLS_INTEGER := -20002;   -- hesap yok
+    c_err_not_active     CONSTANT PLS_INTEGER := -20003;   -- hesap aktif değil
+    c_err_currency       CONSTANT PLS_INTEGER := -20004;   -- para birimleri farklı
+    c_err_funds          CONSTANT PLS_INTEGER := -20005;   -- yetersiz bakiye
+    c_err_same_account   CONSTANT PLS_INTEGER := -20006;   -- gönderen = alıcı
+    c_err_gl_missing     CONSTANT PLS_INTEGER := -20007;   -- iç hesap tanımlı değil
+    c_err_txn_not_found  CONSTANT PLS_INTEGER := -20008;   -- iptal edilecek işlem yok
+    c_err_not_reversible CONSTANT PLS_INTEGER := -20009;   -- işlem iptal edilemez
+    c_err_ref_conflict   CONSTANT PLS_INTEGER := -20010;   -- referans başka bir istekte kullanılmış
 
     -- Şubede nakit yatırma: kasa (GL 100) borçlanır, müşteri hesabı alacaklanır
     PROCEDURE deposit (
@@ -44,6 +50,19 @@ CREATE OR REPLACE PACKAGE transfer_pkg AS
         p_channel         IN  txn.channel%TYPE     DEFAULT 'MOBILE',
         p_description     IN  txn.description%TYPE DEFAULT NULL,
         p_txn_id          OUT txn.txn_id%TYPE
+    );
+
+    -- Ters kayıt (reversal): tamamlanmış bir işlemi silmeden iptal eder.
+    -- Asıl işlemin her muhasebe satırı ters yönde (D <-> C) yeniden yazılır,
+    -- bakiyeler geri döner, asıl işlemin durumu 'R' olur. Ters kayıt bugünün
+    -- tarihine yazılır: kapanmış günlerin özeti ve faiz tahakkuku değişmez.
+    -- p_txn_ref ters kaydın kendi referansıdır (idempotency).
+    PROCEDURE reverse_txn (
+        p_txn_ref     IN  txn.txn_ref%TYPE,
+        p_original_id IN  txn.txn_id%TYPE,
+        p_channel     IN  txn.channel%TYPE     DEFAULT 'SYSTEM',
+        p_description IN  txn.description%TYPE DEFAULT NULL,
+        p_txn_id      OUT txn.txn_id%TYPE
     );
 
 END transfer_pkg;
@@ -67,6 +86,54 @@ CREATE OR REPLACE PACKAGE BODY transfer_pkg AS
         WHEN NO_DATA_FOUND THEN
             RETURN NULL;
     END find_txn;
+
+    -- Referans daha önce kullanılmışsa, kayıtlı işlem bu istekle aynı mı?
+    -- Tür, tutar ve hesaplar (borç ve alacak bacağı) tutmalı. Tutmuyorsa istek
+    -- reddedilir: örneğin istemci aynı referansla başka bir tutar gönderdiyse
+    -- "zaten yapıldı" cevabı yanlış olurdu.
+    PROCEDURE check_same_request (p_txn_ref        IN txn.txn_ref%TYPE,
+                                  p_txn_id         IN txn.txn_id%TYPE,
+                                  p_txn_type       IN txn.txn_type%TYPE,
+                                  p_amount         IN NUMBER,
+                                  p_debit_account  IN account.account_id%TYPE,
+                                  p_credit_account IN account.account_id%TYPE) IS
+        v_cnt PLS_INTEGER;
+    BEGIN
+        SELECT COUNT(*) INTO v_cnt
+          FROM txn t
+         WHERE t.txn_id   = p_txn_id
+           AND t.txn_type = p_txn_type
+           AND t.amount   = p_amount
+           AND (p_debit_account IS NULL
+                OR EXISTS (SELECT 1 FROM ledger_entry l
+                            WHERE l.txn_id = t.txn_id AND l.dc_flag = 'D'
+                              AND l.account_id = p_debit_account))
+           AND (p_credit_account IS NULL
+                OR EXISTS (SELECT 1 FROM ledger_entry l
+                            WHERE l.txn_id = t.txn_id AND l.dc_flag = 'C'
+                              AND l.account_id = p_credit_account));
+        IF v_cnt = 0 THEN
+            RAISE_APPLICATION_ERROR(c_err_ref_conflict,
+                'Referans ' || p_txn_ref || ' daha önce farklı bir istekte kullanılmış (işlem ' || p_txn_id || ')');
+        END IF;
+    END check_same_request;
+
+    -- Aynı kural ters kayıt için: kayıtlı işlem bu asıl işlemin ters kaydı mı?
+    PROCEDURE check_same_reversal (p_txn_ref     IN txn.txn_ref%TYPE,
+                                   p_txn_id      IN txn.txn_id%TYPE,
+                                   p_original_id IN txn.txn_id%TYPE) IS
+        v_cnt PLS_INTEGER;
+    BEGIN
+        SELECT COUNT(*) INTO v_cnt
+          FROM txn
+         WHERE txn_id      = p_txn_id
+           AND txn_type    = 'REVERSAL'
+           AND reversal_of = p_original_id;
+        IF v_cnt = 0 THEN
+            RAISE_APPLICATION_ERROR(c_err_ref_conflict,
+                'Referans ' || p_txn_ref || ' daha önce farklı bir istekte kullanılmış (işlem ' || p_txn_id || ')');
+        END IF;
+    END check_same_reversal;
 
     -- Parametrelerde NUMBER(18,2) sınırı uygulanmaz: 10.555 gelirse tabloya
     -- sessizce 10.56 yazılırdı. Bu yüzden kuruş hanesini burada denetliyoruz.
@@ -117,6 +184,22 @@ CREATE OR REPLACE PACKAGE BODY transfer_pkg AS
                 'İç hesap tanımlı değil: ' || p_gl_code || ' ' || p_currency);
     END lock_gl;
 
+    -- İç hesap bakiyesi kayıt yönüne göre değişir (tests/02_ledger_checks.sql kuralı):
+    -- varlık (A) ve gider (E) hesaplarında borç (D) artırır, diğerlerinde alacak (C) artırır
+    PROCEDURE move_gl (p_gl_account_id IN gl_account.gl_account_id%TYPE,
+                       p_dc_flag       IN ledger_entry.dc_flag%TYPE,
+                       p_amount        IN NUMBER) IS
+    BEGIN
+        UPDATE gl_account
+           SET balance = balance
+                       + CASE WHEN gl_type IN ('A', 'E') AND p_dc_flag = 'D' THEN  p_amount
+                              WHEN gl_type IN ('A', 'E')                     THEN -p_amount
+                              WHEN p_dc_flag = 'C'                           THEN  p_amount
+                              ELSE -p_amount
+                         END
+         WHERE gl_account_id = p_gl_account_id;
+    END move_gl;
+
     -- İşlem başlığını yazar, yeni txn_id'yi döndürür
     FUNCTION create_txn (p_txn_ref     IN txn.txn_ref%TYPE,
                          p_txn_type    IN txn.txn_type%TYPE,
@@ -163,6 +246,7 @@ CREATE OR REPLACE PACKAGE BODY transfer_pkg AS
         -- Aynı istek ikinci kez geldiyse ilk işlemi döndür
         p_txn_id := find_txn(p_txn_ref);
         IF p_txn_id IS NOT NULL THEN
+            check_same_request(p_txn_ref, p_txn_id, 'DEPOSIT', p_amount, NULL, p_account_id);
             RETURN;
         END IF;
 
@@ -190,6 +274,7 @@ CREATE OR REPLACE PACKAGE BODY transfer_pkg AS
             IF p_txn_id IS NULL THEN
                 RAISE;
             END IF;
+            check_same_request(p_txn_ref, p_txn_id, 'DEPOSIT', p_amount, NULL, p_account_id);
         WHEN OTHERS THEN
             ROLLBACK TO before_deposit;
             RAISE;
@@ -216,6 +301,7 @@ CREATE OR REPLACE PACKAGE BODY transfer_pkg AS
 
         p_txn_id := find_txn(p_txn_ref);
         IF p_txn_id IS NOT NULL THEN
+            check_same_request(p_txn_ref, p_txn_id, 'TRANSFER', p_amount, p_from_account_id, p_to_account_id);
             RETURN;
         END IF;
 
@@ -271,10 +357,140 @@ CREATE OR REPLACE PACKAGE BODY transfer_pkg AS
             IF p_txn_id IS NULL THEN
                 RAISE;
             END IF;
+            check_same_request(p_txn_ref, p_txn_id, 'TRANSFER', p_amount, p_from_account_id, p_to_account_id);
         WHEN OTHERS THEN
             ROLLBACK TO before_transfer;
             RAISE;
     END transfer;
+
+    -- ---------------------------------------------------------------
+    -- Ters kayıt
+    -- ---------------------------------------------------------------
+    PROCEDURE reverse_txn (
+        p_txn_ref     IN  txn.txn_ref%TYPE,
+        p_original_id IN  txn.txn_id%TYPE,
+        p_channel     IN  txn.channel%TYPE     DEFAULT 'SYSTEM',
+        p_description IN  txn.description%TYPE DEFAULT NULL,
+        p_txn_id      OUT txn.txn_id%TYPE
+    ) IS
+        TYPE t_entries IS TABLE OF ledger_entry%ROWTYPE;
+        v_orig    txn%ROWTYPE;
+        v_entries t_entries;
+        v_acc     account%ROWTYPE;
+        v_dc      ledger_entry.dc_flag%TYPE;
+    BEGIN
+        SAVEPOINT before_reverse;
+
+        p_txn_id := find_txn(p_txn_ref);
+        IF p_txn_id IS NOT NULL THEN
+            check_same_reversal(p_txn_ref, p_txn_id, p_original_id);
+            RETURN;
+        END IF;
+
+        -- Asıl işlem satırı kilitlenir: aynı işlemi aynı anda iptal etmek
+        -- isteyen ikinci oturum burada bekler
+        BEGIN
+            SELECT * INTO v_orig FROM txn WHERE txn_id = p_original_id FOR UPDATE;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RAISE_APPLICATION_ERROR(c_err_txn_not_found,
+                    'İptal edilecek işlem bulunamadı: ' || p_original_id);
+        END;
+
+        -- Kilidi beklerken aynı istek başka oturumda tamamlanmış olabilir:
+        -- o zaman ilk ters kayıt döner, ikinci kez iptal edilmez
+        p_txn_id := find_txn(p_txn_ref);
+        IF p_txn_id IS NOT NULL THEN
+            check_same_reversal(p_txn_ref, p_txn_id, p_original_id);
+            RETURN;
+        END IF;
+
+        IF v_orig.status <> 'C' THEN
+            RAISE_APPLICATION_ERROR(c_err_not_reversible,
+                'İşlem iptal edilemez: ' || p_original_id || ' (durum ' || v_orig.status
+                || CASE v_orig.status WHEN 'R' THEN ', zaten iptal edilmiş' END || ')');
+        END IF;
+        -- Ters kaydın tersi yazılmaz: iptal yanlışsa işlem yeniden yapılır.
+        -- Faiz kayıtları toplu işe aittir (tahakkuk ve ödeme tablolarıyla
+        -- eşleşir); düzeltmeleri INTEREST_PKG üzerinden yapılır.
+        IF v_orig.txn_type IN ('REVERSAL', 'INTEREST') THEN
+            RAISE_APPLICATION_ERROR(c_err_not_reversible,
+                'Bu türdeki işlem ters kayıtla iptal edilmez: ' || p_original_id || ' (' || v_orig.txn_type || ')');
+        END IF;
+
+        -- Kilit sırası TRANSFER_PKG ile aynı: müşteri hesapları küçük
+        -- account_id'den büyüğe. Denetimler kilitten sonra yapılır.
+        FOR a IN (SELECT account_id,
+                         SUM(CASE dc_flag WHEN 'C' THEN amount ELSE -amount END) AS net_credit
+                    FROM ledger_entry
+                   WHERE txn_id = p_original_id AND account_id IS NOT NULL
+                   GROUP BY account_id
+                   ORDER BY account_id)
+        LOOP
+            v_acc := lock_account(a.account_id);
+            -- Kapalı hesaba kayıt atılmaz. Dondurulmuş hesapta iptal yapılabilir:
+            -- dondurma müşterinin işlemlerini durdurur, bankanın düzeltmesini değil.
+            IF v_acc.status = 'C' THEN
+                RAISE_APPLICATION_ERROR(c_err_not_active,
+                    'Hesap kapalı, ters kayıt yapılamaz: ' || a.account_id);
+            END IF;
+            -- Asıl işlem bu hesaba para getirdiyse iptal o parayı geri alır;
+            -- para artık hesapta yoksa iptal reddedilir (bakiye eksiye düşmez)
+            IF a.net_credit > 0 AND v_acc.balance < a.net_credit THEN
+                RAISE_APPLICATION_ERROR(c_err_funds,
+                    'Ters kayıt için bakiye yetersiz: hesap ' || a.account_id ||
+                    ', bakiye ' || v_acc.balance || ', geri alınacak ' || a.net_credit);
+            END IF;
+        END LOOP;
+
+        INSERT INTO txn (txn_ref, txn_type, channel, amount, currency_code, description, reversal_of)
+        VALUES (p_txn_ref, 'REVERSAL', p_channel, v_orig.amount, v_orig.currency_code,
+                NVL(p_description, 'İptal: ' || v_orig.txn_ref), p_original_id)
+        RETURNING txn_id INTO p_txn_id;
+
+        -- Satır sırası: önce müşteri hesapları (kilit sırasıyla), sonra iç
+        -- hesaplar küçük id'den büyüğe. Aynı hesapta önce alacak yazılır:
+        -- ara adımda bile bakiye eksiye düşmez (CHECK her cümlede denetlenir).
+        SELECT * BULK COLLECT INTO v_entries
+          FROM ledger_entry
+         WHERE txn_id = p_original_id
+         ORDER BY CASE WHEN account_id IS NULL THEN 1 ELSE 0 END,
+                  account_id, gl_account_id,
+                  dc_flag DESC,              -- asıl D önce: ters kayıtta C (alacak) olur
+                  entry_id;
+
+        FOR i IN 1 .. v_entries.COUNT LOOP
+            v_dc := CASE v_entries(i).dc_flag WHEN 'D' THEN 'C' ELSE 'D' END;
+            add_entry(p_txn_id, v_entries(i).account_id, v_entries(i).gl_account_id, v_dc,
+                      v_entries(i).amount, v_entries(i).currency_code);
+            IF v_entries(i).account_id IS NOT NULL THEN
+                UPDATE account
+                   SET balance = balance + CASE v_dc WHEN 'C' THEN v_entries(i).amount
+                                                     ELSE -v_entries(i).amount END
+                 WHERE account_id = v_entries(i).account_id;
+            ELSE
+                move_gl(v_entries(i).gl_account_id, v_dc, v_entries(i).amount);
+            END IF;
+        END LOOP;
+
+        -- Asıl işlem silinmez, yalnız durumu değişir; txn_reversal_uk ikinci
+        -- bir ters kaydı da engeller
+        UPDATE txn SET status = 'R' WHERE txn_id = p_original_id;
+
+    EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+            ROLLBACK TO before_reverse;
+            p_txn_id := find_txn(p_txn_ref);
+            IF p_txn_id IS NULL THEN
+                -- txn_reversal_uk: işlem başka bir referansla zaten iptal edilmiş
+                RAISE_APPLICATION_ERROR(c_err_not_reversible,
+                    'İşlem zaten iptal edilmiş: ' || p_original_id);
+            END IF;
+            check_same_reversal(p_txn_ref, p_txn_id, p_original_id);
+        WHEN OTHERS THEN
+            ROLLBACK TO before_reverse;
+            RAISE;
+    END reverse_txn;
 
 END transfer_pkg;
 /

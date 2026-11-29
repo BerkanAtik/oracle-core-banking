@@ -1,7 +1,7 @@
 """
 Eşzamanlı havale testi.
 
-Aynı 1000 havaleyi (10 hesap arasında, 20 paralel bağlantıdan) üç sürümle
+Aynı 1000 havaleyi (50 hesap arasında, 20 paralel bağlantıdan) üç sürümle
 gönderir ve sonuçları karşılaştırır:
 
   no_lock    TRANSFER_DEMO_PKG.transfer_no_lock         kilitsiz   -> para kaybolur

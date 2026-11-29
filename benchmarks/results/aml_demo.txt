@@ -1,0 +1,236 @@
+=== 1) Senaryoların yerleştirilmesi (AML_SCENARIO + TRANSFER_PKG) ===
+Senaryo hesapları zaten kayıtlı, AML_SCENARIO'dan okunacak.
+AML işlemleri: önce 37, sonra 37, bu çalıştırmada yeni 0
+Senaryo tarihi: 2026-11-29
+
+SCENARIO_CODE  ROLE         ACCOUNT_ID RULE_CODE     EXP
+-------------- ------------ ---------- ------------- ---
+S1_STRUCT_1    DEPOSITOR       1298291 STRUCTURING   Y
+S1_STRUCT_2    DEPOSITOR       1002294 STRUCTURING   Y
+S1_TRAP        TRAP             622626 STRUCTURING   N
+S2_RING_3      RING_1           358072 CIRCULAR      Y
+S2_RING_3      RING_2          1173586 CIRCULAR      N
+S2_RING_3      RING_3           944541 CIRCULAR      N
+S2_RING_4      RING_1           985861 CIRCULAR      Y
+S2_RING_4      RING_2           445318 CIRCULAR      N
+S2_RING_4      RING_3           916044 CIRCULAR      N
+S2_RING_4      RING_4          1024870 CIRCULAR      N
+S3_MULE_1      MULE             742977 PASS_THROUGH  Y
+S3_MULE_1      RECIPIENT_1      807475 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_2      653805 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_3      907156 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_4      126100 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_5       58416 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_6      988295 PASS_THROUGH  N
+S3_MULE_1      SOURCE           948058 PASS_THROUGH  N
+S3_MULE_2      MULE             542853 PASS_THROUGH  Y
+S3_MULE_2      RECIPIENT_1      379123 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_2     1089216 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_3      133146 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_4      745896 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_5     1435920 PASS_THROUGH  N
+S3_MULE_2      SOURCE           896780 PASS_THROUGH  N
+S4_PROFILE_1   RECEIVER         796394 PROFILE       N
+S4_PROFILE_1   SPENDER          293340 PROFILE       Y
+S4_PROFILE_2   RECEIVER         787727 PROFILE       N
+S4_PROFILE_2   SPENDER           65733 PROFILE       Y
+
+
+
+
+=== 2) Kuralların çalıştırılması: iş günü 2026-11-29 ===
+AML kuralları, iş günü 2026-11-29
+STRUCTURING  :    2 uyarı (yeni 0, silinen bayat 0), 7 ms
+CIRCULAR     :    2 uyarı (yeni 0, silinen bayat 0), 7 ms
+PASS_THROUGH :    2 uyarı (yeni 0, silinen bayat 0), 5 ms
+PROFILE      :    2 uyarı (yeni 0, silinen bayat 0), 5 ms
+Toplam süre: 23 ms
+
+=== 3) Yerleştirilen vs bulunan (kural başına) ===
+>> yerleştirilen = beklenen uyarı sayısı; yakalanan = o hesapta kuralın uyarısı var
+>> tuzak = yakalanmaması gereken hesap; yanlış pozitif = senaryo dışı hesaba uyarı
+
+RULE_CODE     Yerleştirilen Yakalanan Kaçan Tuzak Tuzak alarmı Yanlış pozitif Çapraz uyarı
+------------- ------------- --------- ----- ----- ------------ -------------- ------------
+CIRCULAR                  2         2     0     0            0              0            0
+PASS_THROUGH              2         2     0     0            0              0            0
+PROFILE                   2         2     0     0            0              0            0
+STRUCTURING               2         2     0     1            0              0            0
+>> Kaçanlar (beklenen uyarısı olmayan hesaplar; boş olmalı)
+
+no rows selected
+
+>> Yanlış pozitifler (senaryo dışı hesaba gelen uyarılar; boş olmalı)
+
+no rows selected
+
+>> Çapraz uyarılar (hesap başka kuralın senaryosundan; olursa belgede açıklanır)
+
+no rows selected
+
+>> Tuzak hesabın durumu (S1_TRAP: 2 yatırma, toplam eşik üstü ama en az 3 yatırma şartı sağlanmıyor)
+
+ACCOUNT_ID YATIRMA_SAYISI YATIRMA_TOPLAMI UYARI_SAYISI
+---------- -------------- --------------- ------------
+    622626              2      147,000.00            0
+
+=== 4) Yakalanan vakalar (AML_ALERT) ===
+
+RULE_CODE     ACCOUNT_ID Adet          Toplam     SCORE STATUS   DETAILS
+------------- ---------- ---- --------------- --------- -------- --------------------------------------------------------------------------------------------------------------
+CIRCULAR          358072    3      735,000.00      3.00 OPEN     Halka (hesaplar): 358072 > 1173586 > 944541 > 358072; işlemler: 9702921>9702922>9702923
+CIRCULAR          985861    4    1,182,000.00      4.00 OPEN     Halka (hesaplar): 985861 > 445318 > 916044 > 1024870 > 985861; işlemler: 9702916>9702917>9702918>9702919
+PASS_THROUGH      542853    6      165,000.00     91.67 OPEN     Giriş 9702933=180000.00; 5 farklı alıcıya 5 çıkış (işlem>alıcı hesap=tutar): 9702934>379123=33000.00;
+                                                                 9702935>1089216=33000.00; 9702936>133146=33000.00; 9702937>745896=33000.00; 9702938>1435920=33000.00
+
+PASS_THROUGH      742977    7      186,000.00     93.00 OPEN     Giriş 9702925=200000.00; 6 farklı alıcıya 6 çıkış (işlem>alıcı hesap=tutar): 9702926>807475=31000.00;
+                                                                 9702927>653805=31000.00; 9702928>907156=31000.00; 9702929>126100=31000.00; 9702930>58416=31000.00;
+                                                                 9702931>988295=31000.00
+
+PROFILE            65733    1       90,000.00     18.84 OPEN     İşlem 9702940 (TRANSFER) 90000.00; son 12 ay: 57 çıkış, ortalama 4775.97, std. sapma 4007.40; tutar
+                                                                 ortalamanın 18.8 katı
+
+PROFILE           293340    1      120,000.00     18.64 OPEN     İşlem 9702939 (TRANSFER) 120000.00; son 12 ay: 54 çıkış, ortalama 6438.34, std. sapma 5435.59; tutar
+                                                                 ortalamanın 18.6 katı
+
+STRUCTURING      1002294    4      280,500.00      3.74 OPEN     4 nakit yatırma 24 saat içinde, eşik 75000: 9702909=69000.00; 9702910=70000.00; 9702911=68500.00;
+                                                                 9702912=73000.00
+
+STRUCTURING      1298291    5      365,400.00      4.87 OPEN     5 nakit yatırma 24 saat içinde, eşik 75000: 9702904=74000.00; 9702905=73500.00; 9702906=72000.00;
+                                                                 9702907=74900.00; 9702908=71000.00
+
+
+=== 5) İkinci çalıştırma: yeni işlem ve yeni uyarı olmamalı ===
+
+
+
+Senaryo hesapları zaten kayıtlı, AML_SCENARIO'dan okunacak.
+AML işlemleri: önce 37, sonra 37, bu çalıştırmada yeni 0
+Senaryo tarihi: 2026-11-29
+
+SCENARIO_CODE  ROLE         ACCOUNT_ID RULE_CODE     EXP
+-------------- ------------ ---------- ------------- ---
+S1_STRUCT_1    DEPOSITOR       1298291 STRUCTURING   Y
+S1_STRUCT_2    DEPOSITOR       1002294 STRUCTURING   Y
+S1_TRAP        TRAP             622626 STRUCTURING   N
+S2_RING_3      RING_1           358072 CIRCULAR      Y
+S2_RING_3      RING_2          1173586 CIRCULAR      N
+S2_RING_3      RING_3           944541 CIRCULAR      N
+S2_RING_4      RING_1           985861 CIRCULAR      Y
+S2_RING_4      RING_2           445318 CIRCULAR      N
+S2_RING_4      RING_3           916044 CIRCULAR      N
+S2_RING_4      RING_4          1024870 CIRCULAR      N
+S3_MULE_1      MULE             742977 PASS_THROUGH  Y
+S3_MULE_1      RECIPIENT_1      807475 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_2      653805 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_3      907156 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_4      126100 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_5       58416 PASS_THROUGH  N
+S3_MULE_1      RECIPIENT_6      988295 PASS_THROUGH  N
+S3_MULE_1      SOURCE           948058 PASS_THROUGH  N
+S3_MULE_2      MULE             542853 PASS_THROUGH  Y
+S3_MULE_2      RECIPIENT_1      379123 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_2     1089216 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_3      133146 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_4      745896 PASS_THROUGH  N
+S3_MULE_2      RECIPIENT_5     1435920 PASS_THROUGH  N
+S3_MULE_2      SOURCE           896780 PASS_THROUGH  N
+S4_PROFILE_1   RECEIVER         796394 PROFILE       N
+S4_PROFILE_1   SPENDER          293340 PROFILE       Y
+S4_PROFILE_2   RECEIVER         787727 PROFILE       N
+S4_PROFILE_2   SPENDER           65733 PROFILE       Y
+AML kuralları, iş günü 2026-11-29
+STRUCTURING  :    2 uyarı (yeni 0, silinen bayat 0), 4 ms
+CIRCULAR     :    2 uyarı (yeni 0, silinen bayat 0), 15 ms
+PASS_THROUGH :    2 uyarı (yeni 0, silinen bayat 0), 4 ms
+PROFILE      :    2 uyarı (yeni 0, silinen bayat 0), 4 ms
+Toplam süre: 29 ms
+
+AML işlemi önce AML işlemi sonra Uyarı önce Uyarı sonra Değişti mi
+--------------- ---------------- ---------- ----------- --------------
+             37               37          8           8 HAYIR (doğru)
+
+=== 6) Normal günler: senaryosuz günde uyarı olmamalı ===
+>> 2026-10-15: son aylardan bir gün (havale, kart, bill yoğun; nakit yatırma yok)
+AML kuralları, iş günü 2026-10-15
+STRUCTURING  :    0 uyarı (yeni 0, silinen bayat 0), 34 ms
+CIRCULAR     :    0 uyarı (yeni 0, silinen bayat 0), 42 ms
+PASS_THROUGH :    0 uyarı (yeni 0, silinen bayat 0), 49 ms
+PROFILE      :    0 uyarı (yeni 0, silinen bayat 0), 21 ms
+Toplam süre: 147 ms
+>> 2025-07-01: en çok eşik altı nakit yatırmanın olduğu gün (124 yatırma; açılış yatırmaları)
+AML kuralları, iş günü 2025-07-01
+STRUCTURING  :    0 uyarı (yeni 0, silinen bayat 0), 93 ms
+CIRCULAR     :    0 uyarı (yeni 0, silinen bayat 0), 103 ms
+PASS_THROUGH :    0 uyarı (yeni 0, silinen bayat 0), 99 ms
+PROFILE      :    0 uyarı (yeni 0, silinen bayat 0), 71 ms
+Toplam süre: 366 ms
+
+İş günü      RULE_CODE     Uyarı (yanlış pozitif)
+------------ ------------- ----------------------
+2026-10-15   CIRCULAR                           0
+2026-10-15   PASS_THROUGH                       0
+2026-10-15   PROFILE                            0
+2026-10-15   STRUCTURING                        0
+2025-07-01   CIRCULAR                           0
+2025-07-01   PASS_THROUGH                       0
+2025-07-01   PROFILE                            0
+2025-07-01   STRUCTURING                        0
+>> Kuralların bu günlerde baktığı aday sayısı (0 aday = kural sınanmamış demektir)
+
+GUN          RULE_CODE         ADAY ACIKLAMA
+------------ ------------- -------- --------------------------------------------------------------
+2025-07-01   STRUCTURING        124 eşik bandında nakit yatırma
+2026-10-15   CIRCULAR           725 halka kenarı: 72 saatte en az min_amount tutarlı havale
+2026-10-15   PASS_THROUGH         0 büyük giriş: min_amount üstü havale
+2026-10-15   PROFILE              0 min_amount üstü çıkış (geçmiş hesabı yapılacak aday)
+>> Doğal veride tek işlem tavanı (CIRCULAR, PASS_THROUGH ve PROFILE alt sınırlarının neden az aday bulduğu)
+
+TUR         EN_BUYUK
+-------- -----------
+TRANSFER   19,250.00
+CARD       19,250.96
+>> Tüm geçmiş taraması: senaryo gününden önceki bütün nakit yatırmalarda
+>> 24 saatte en az 3 yatırma yapan hesap var mı? (STRUCTURING mantığı, tek sorgu)
+
+Bandda yatırma Şüpheli hesap En çok (24 sa)
+-------------- ------------- --------------
+         5,944             0              1
+Elapsed: 00:00:01.17
+
+=== 7) Uyarı yaşam döngüsü: bayat OPEN uyarı silinir, işlenmiş uyarı korunur ===
+>> STRUCTURING en az 5 yatırma, PASS_THROUGH en az 6 alıcı olarak sıkılaştırılır.
+>> Önce S1_STRUCT_2 uyarısı "REPORTED" yapılır (ekip işledi). Beklenen:
+>>   S1_STRUCT_2 (4 yatırma) artık koşulu sağlamıyor ama REPORTED olduğu için KALIR
+>>   S3_MULE_2 (5 alıcı) koşulu sağlamıyor, OPEN olduğu için SİLİNİR.
+Başlangıç:
+   PASS_THROUGH S3_MULE_2     542853   OPEN
+   PASS_THROUGH S3_MULE_1     742977   OPEN
+   STRUCTURING  S1_STRUCT_2   1002294  OPEN
+   STRUCTURING  S1_STRUCT_1   1298291  OPEN
+AML kuralları, iş günü 2026-11-29
+STRUCTURING  :    2 uyarı (yeni 0, silinen bayat 0), 5 ms
+Toplam süre: 5 ms
+AML kuralları, iş günü 2026-11-29
+PASS_THROUGH :    1 uyarı (yeni 0, silinen bayat 1), 4 ms
+Toplam süre: 5 ms
+Eşikler sıkılaştırıldıktan sonra:
+   PASS_THROUGH S3_MULE_1     742977   OPEN
+   STRUCTURING  S1_STRUCT_2   1002294  REPORTED
+   STRUCTURING  S1_STRUCT_1   1298291  OPEN
+AML kuralları, iş günü 2026-11-29
+STRUCTURING  :    2 uyarı (yeni 0, silinen bayat 0), 4 ms
+Toplam süre: 4 ms
+AML kuralları, iş günü 2026-11-29
+PASS_THROUGH :    2 uyarı (yeni 1, silinen bayat 0), 5 ms
+Toplam süre: 5 ms
+Eşikler eski haline döndü, kurallar yeniden çalıştı (REPORTED kalır, silinen OPEN yeniden üretilir):
+   PASS_THROUGH S3_MULE_2     542853   OPEN
+   PASS_THROUGH S3_MULE_1     742977   OPEN
+   STRUCTURING  S1_STRUCT_2   1002294  REPORTED
+   STRUCTURING  S1_STRUCT_1   1298291  OPEN
+Demo durumu geri alındı (REPORTED -> OPEN):
+   PASS_THROUGH S3_MULE_2     542853   OPEN
+   PASS_THROUGH S3_MULE_1     742977   OPEN
+   STRUCTURING  S1_STRUCT_2   1002294  OPEN
+   STRUCTURING  S1_STRUCT_1   1298291  OPEN

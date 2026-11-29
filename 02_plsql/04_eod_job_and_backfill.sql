@@ -12,7 +12,23 @@ SET TIMING ON
 
 -- 1) Her gece 00:30'da bir önceki günü kapatan job
 --    (CREATE JOB yetkisi 00_setup betiğinde BANKDB'ye verilmiştir)
+--    Aşama 6'da 02_plsql/09_eod_batch_job.sql job'ın eylemini bütün gece
+--    zincirine (EOD_BATCH_PKG.run_eod: faiz + gün kapatma) çevirir. Bu betik
+--    sonradan yeniden çalıştırılırsa zincir sessizce yalnız gün kapatmaya
+--    dönmesin diye: paket kuruluysa job doğrudan run_eod ile kurulur.
+DECLARE
+    v_action  VARCHAR2(200)  := 'BEGIN eod_pkg.close_day(TRUNC(SYSDATE) - 1); END;';
+    v_comment VARCHAR2(200)  := 'Her gece 00:30''da bir önceki günün şube özetini yazar (gün sonu).';
+    v_cnt     PLS_INTEGER;
 BEGIN
+    SELECT COUNT(*) INTO v_cnt
+      FROM user_objects
+     WHERE object_name = 'EOD_BATCH_PKG' AND object_type = 'PACKAGE BODY';
+    IF v_cnt > 0 THEN
+        v_action  := 'BEGIN eod_batch_pkg.run_eod; END;';
+        v_comment := 'Her gece 00:30: kaçırılan günler dahil tahakkuk, dönem sonu faiz ödemesi ve gün kapatma.';
+    END IF;
+
     FOR j IN (SELECT job_name
                 FROM user_scheduler_jobs
                WHERE job_name = 'EOD_CLOSE_DAY_JOB')
@@ -23,14 +39,14 @@ BEGIN
     DBMS_SCHEDULER.CREATE_JOB(
         job_name        => 'EOD_CLOSE_DAY_JOB',
         job_type        => 'PLSQL_BLOCK',
-        job_action      => 'BEGIN eod_pkg.close_day(TRUNC(SYSDATE) - 1); END;',
+        job_action      => v_action,
         -- Saat dilimi bölge adıyla verilir. start_date boşsa Oracle oturumun
         -- saat dilimine bakar; sqlplus yalnız '+03:00' gönderdiği için
         -- Scheduler varsayılanına (US/Pacific) düşer ve job 11:30'da çalışır.
         start_date      => SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul',
         repeat_interval => 'FREQ=DAILY;BYHOUR=0;BYMINUTE=30',
         enabled         => TRUE,
-        comments        => 'Her gece 00:30''da bir önceki günün şube özetini yazar (gün sonu).');
+        comments        => v_comment);
 END;
 /
 

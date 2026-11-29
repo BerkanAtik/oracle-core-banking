@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Havale onayı{% endblock %}
+{% block body_class %}page-confirm{% endblock %}
+{% block body %}
+{% include "_topbar.html" %}
+<main class="confirm">
+  <ol class="steps" aria-label="Havale adımları">
+    <li>Bilgiler</li>
+    <li class="is-current" aria-current="step">Onay</li>
+  </ol>
+
+  <section class="panel" aria-labelledby="cf-title">
+    <h1 id="cf-title">Havale bilgilerini kontrol edin</h1>
+    <p class="confirm-amount"><span class="amount">{{ amount | money }}</span> <span class="ccy">{{ p.currency }}</span></p>
+    <dl class="confirm-list">
+      <div><dt>Gönderen hesap</dt><dd>Vadesiz hesap<span class="iban-text">{{ p.from_iban | iban }}</span></dd></div>
+      <div><dt>Alıcı</dt><dd>{{ p.to_name }}</dd></div>
+      <div><dt>Alıcı IBAN</dt><dd><span class="iban-text">{{ p.to_iban | iban }}</span></dd></div>
+      <div><dt>Açıklama</dt><dd>{{ p.description }}</dd></div>
+    </dl>
+    <p class="muted small">Onayladığınızda tutar hesabınızdan hemen düşer ve alıcının hesabına geçer.</p>
+    <form method="post" action="{{ url_for('confirm') }}" class="confirm-actions" id="confirm-form">
+      <input type="hidden" name="ref" value="{{ p.ref }}">
+      <button type="submit" name="action" value="confirm" class="btn btn-primary" id="confirm-btn">Onayla ve gönder</button>
+      <button type="submit" name="action" value="cancel" class="btn btn-quiet">Vazgeç, düzenle</button>
+    </form>
+  </section>
+</main>
+<script>
+  // Çift tıklamayı arayüzde de engelle (asıl koruma veritabanındaki işlem referansı).
+  // Düğme disabled yapılmaz: yapılırsa "action" değeri sunucuya gitmez.
+  (function () {
+    var sent = false;
+    document.getElementById('confirm-form').addEventListener('submit', function (e) {
+      if (sent) { e.preventDefault(); return; }
+      sent = true;
+      if (e.submitter && e.submitter.id === 'confirm-btn') {
+        e.submitter.textContent = 'Gönderiliyor';
+        e.submitter.setAttribute('aria-disabled', 'true');
+      }
+    });
+  })();
+</script>
+{% endblock %}

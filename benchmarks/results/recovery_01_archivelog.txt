@@ -1,0 +1,66 @@
+﻿
+System altered.
+
+
+System altered.
+
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+ORACLE instance started.
+
+Total System Global Area 1603587672 bytes
+Fixed Size		    5221976 bytes
+Variable Size		  671088640 bytes
+Database Buffers	  922746880 bytes
+Redo Buffers		    4530176 bytes
+Database mounted.
+
+PL/SQL procedure successfully completed.
+
+
+Database altered.
+
+
+Pluggable database altered.
+
+
+System altered.
+
+
+LOG_MODE     FLASHBACK_ON
+------------ ------------------
+ARCHIVELOG   NO
+
+1 row selected.
+
+
+NAME							     OPEN_MODE
+------------------------------------------------------------ ----------
+PDB$SEED						     READ ONLY
+FREEPDB1						     READ WRITE
+
+2 rows selected.
+
+
+NAME							       LIMIT_GB    USED_MB
+------------------------------------------------------------ ---------- ----------
+C:\app\berka\product\26ai\fast_recovery_area			     40 	14
+
+1 row selected.
+
+
+ SEQUENCE#	   MB NAME
+---------- ---------- ------------------------------------------------------------
+       224	   14 C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\ARCHIVELOG
+		      \2026_11_29\O1_MF_1_224_OJPO3MBX_.ARC
+
+
+1 row selected.
+
+
+Session altered.
+
+
+Grant succeeded.
+

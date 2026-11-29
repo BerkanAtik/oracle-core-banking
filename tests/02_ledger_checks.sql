@@ -4,6 +4,11 @@
 -- göstermeli. Satır dönerse defter ile bakiyeler uyuşmuyor demektir.
 -- =====================================================================
 
+-- Büyük toplamlar 1.2375E+11 gibi bilimsel gösterimle değil, tam yazılsın
+COLUMN total_debit  FORMAT 9G999G999G999G990D00
+COLUMN total_credit FORMAT 9G999G999G999G990D00
+COLUMN difference   FORMAT 9G999G999G999G990D00
+
 PROMPT 1) Dengesiz ya da eksik işlemler (0 satır dönmeli)
 SELECT t.txn_id, t.txn_ref, t.amount,
        SUM(CASE l.dc_flag WHEN 'D' THEN l.amount END) AS total_debit,

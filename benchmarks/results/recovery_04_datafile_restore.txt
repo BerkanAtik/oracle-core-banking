@@ -1,0 +1,61 @@
+﻿== 1) Demo tablespace ve 1.000 satır
+   PHASE			   ADET
+   -------------------- ----------
+   yedekten önce              1000
+== 2) RMAN: tablespace yedeği
+   Recovery Manager: Release 23.26.2.0.0 - Production on Sun Nov 29 01:30:36 2026
+   RMAN> BACKUP TABLESPACE FREEPDB1:RECOVERY_DEMO TAG 'DEMO_TS';
+   Starting backup at 29-NOV-26
+   using target database control file instead of recovery catalog
+   channel ORA_DISK_1: starting compressed full datafile backup set
+   input datafile file number=00019 name=C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\RECOVERY_DEMO01.DBF
+   channel ORA_DISK_1: starting piece 1 at 29-NOV-26
+   channel ORA_DISK_1: finished piece 1 at 29-NOV-26
+   piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\93D5DDD3FDD34CA4B4B2B24F66708039\BACKUPSET\2026_11_29\O1_MF_NNNDF_DEMO_TS_OJPOJF9G_.BKP tag=DEMO_TS comment=NONE
+   channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+   Finished backup at 29-NOV-26
+   Starting Control File and SPFILE Autobackup at 29-NOV-26
+   piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\AUTOBACKUP\2026_11_29\O1_MF_S_1250559038_OJPOJGGC_.BKP comment=NONE
+   Finished Control File and SPFILE Autobackup at 29-NOV-26
+   Recovery Manager complete.
+== 3) Yedekten sonra 500 satır (yalnız redo/arşivde)
+   PHASE			   ADET
+   -------------------- ----------
+   yedekten sonra		    500
+   yedekten önce              1000
+== 4) Disk arızası: dosya offline + diskten siliniyor
+   silindi: C:\app\berka\product\26ai\oradata\FREE\FREEPDB1\RECOVERY_DEMO01.DBF -> var mı: False
+== 5) Tabloyu okuma denemesi (hata beklenir)
+   SELECT COUNT(*) FROM recovery_demo_txn
+                        *
+   ERROR at line 1:
+   ORA-00376: file 19 cannot be read at this time
+   ORA-01110: data file 19: 'C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\RECOVERY_DEMO01.DBF'
+   Help: https://docs.oracle.com/error-help/db/ora-00376/
+== 6) RMAN: RESTORE + RECOVER
+   Recovery Manager: Release 23.26.2.0.0 - Production on Sun Nov 29 01:30:40 2026
+   RMAN> RESTORE DATAFILE 'C:\app\berka\product\26ai\oradata\FREE\FREEPDB1\RECOVERY_DEMO01.DBF';
+   2> RECOVER DATAFILE 'C:\app\berka\product\26ai\oradata\FREE\FREEPDB1\RECOVERY_DEMO01.DBF';
+   Starting restore at 29-NOV-26
+   using target database control file instead of recovery catalog
+   channel ORA_DISK_1: starting datafile backup set restore
+   channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+   channel ORA_DISK_1: restoring datafile 00019 to C:\APP\BERKA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\RECOVERY_DEMO01.DBF
+   channel ORA_DISK_1: reading from backup piece C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\93D5DDD3FDD34CA4B4B2B24F66708039\BACKUPSET\2026_11_29\O1_MF_NNNDF_DEMO_TS_OJPOJF9G_.BKP
+   channel ORA_DISK_1: piece handle=C:\APP\BERKA\PRODUCT\26AI\FAST_RECOVERY_AREA\FREE\93D5DDD3FDD34CA4B4B2B24F66708039\BACKUPSET\2026_11_29\O1_MF_NNNDF_DEMO_TS_OJPOJF9G_.BKP tag=DEMO_TS
+   channel ORA_DISK_1: restored backup piece 1
+   channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+   Finished restore at 29-NOV-26
+   Starting recover at 29-NOV-26
+   starting media recovery
+   media recovery complete, elapsed time: 00:00:00
+   Finished recover at 29-NOV-26
+   Recovery Manager complete.
+   geri yükleme + kurtarma + online: 3,1 sn
+== 7) Sonuç: 1.500 satırın hepsi yerinde olmalı
+   PHASE			   ADET
+   -------------------- ----------
+   yedekten sonra		    500
+   yedekten önce              1000
+== Temizlik: demo tablespace kaldırılıyor
+== Bitti

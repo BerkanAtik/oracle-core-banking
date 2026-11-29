@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Hizmet kullanılamıyor{% endblock %}
+{% block body_class %}page-error{% endblock %}
+{% block body %}
+{% include "_site_header.html" %}
+<main class="error-page">
+  <section class="panel" aria-labelledby="err-title">
+    <h1 id="err-title">Şu an hizmet veremiyoruz</h1>
+    <p>İnternet şubesine şu an ulaşılamıyor. Hesaplarınızda bir değişiklik yapılmadı. Lütfen birkaç dakika sonra tekrar deneyin.</p>
+    <p><a class="btn btn-primary" href="{{ url_for('login') }}">Tekrar dene</a></p>
+    <p class="muted small">Demo notu: büyük olasılıkla Oracle veritabanı kapalı. <code>OracleServiceFREE</code> ve <code>OracleOraDB23Home1TNSListener</code> servislerini başlatıp sayfayı yenileyin.</p>
+  </section>
+</main>
+{% include "_footer.html" %}
+{% endblock %}

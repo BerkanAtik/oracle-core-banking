@@ -1,0 +1,10 @@
+{% for m in moves %}
+<tr{% if done and m.txn_ref == done.txn_ref %} class="is-new"{% endif %}>
+  <td class="date">{{ m.entry_at | dt }}</td>
+  <td><span class="move-type">{{ TXN_TYPES.get(m.txn_type, m.txn_type) }}</span>{% if m.description and m.description != TXN_TYPES.get(m.txn_type) %}<span class="move-desc">{{ m.description }}</span>{% endif %}</td>
+  <td class="num">
+    <span class="move-amount {{ 'credit' if m.dc_flag == 'C' else 'debit' }}">{{ '+' if m.dc_flag == 'C' else '−' }}{{ m.amount | money }}</span>
+    <span class="move-balance"><span class="visually-hidden">İşlem sonrası bakiye </span>{{ m.balance_after | money }}</span>
+  </td>
+</tr>
+{% endfor %}

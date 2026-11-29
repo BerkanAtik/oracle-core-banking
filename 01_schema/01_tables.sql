@@ -5,7 +5,30 @@
 -- =====================================================================
 
 -- 0) Temizlik: varsa tabloları sil (çocuk tablolardan başlayarak)
+--    Sonraki aşamaların bu 7 tabloya yabancı anahtarla bağlanan tabloları
+--    (gün sonu özeti, personel, faiz, takas farkları, AML, giriş durumu) da
+--    silinir. Yalnız CASCADE CONSTRAINTS ile bağları kopsaydı, "tablo varsa
+--    atla" diye yazılmış sonraki betikler o yabancı anahtarları bir daha
+--    kurmazdı. Bu dosyadan sonra README'deki kurulum sırası baştan izlenir.
+--    DİKKAT: bütün müşteri ve işlem verisi silinir.
 BEGIN
+    -- Bağımlı tablolar: çekirdek tablolara doğrudan ya da dolaylı bağlı olanlar
+    FOR t IN (SELECT DISTINCT table_name
+                FROM (SELECT c.table_name, p.table_name AS parent_table
+                        FROM user_constraints c
+                        JOIN user_constraints p ON p.constraint_name = c.r_constraint_name
+                       WHERE c.constraint_type = 'R'
+                         AND c.table_name <> p.table_name)
+               WHERE table_name NOT IN ('LEDGER_ENTRY', 'TXN', 'ACCOUNT', 'GL_ACCOUNT',
+                                        'CUSTOMER', 'BRANCH', 'CURRENCY')
+               START WITH parent_table IN ('LEDGER_ENTRY', 'TXN', 'ACCOUNT', 'GL_ACCOUNT',
+                                           'CUSTOMER', 'BRANCH', 'CURRENCY')
+             CONNECT BY NOCYCLE PRIOR table_name = parent_table)
+    LOOP
+        EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS PURGE';
+    END LOOP;
+
+    -- Çekirdek tablolar
     FOR t IN (SELECT table_name
                 FROM user_tables
                WHERE table_name IN ('LEDGER_ENTRY', 'TXN', 'ACCOUNT', 'GL_ACCOUNT',
