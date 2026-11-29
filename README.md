@@ -56,6 +56,42 @@ Developed with an AI coding assistant (Claude), which wrote most of the code. I 
 | Bağlantı | `localhost:1521/FREEPDB1` |
 | Şema | `BANKDB` |
 
+## Hızlı başlangıç: siteyi açıp bakmak
+
+Veritabanı aşağıdaki [Kurulum](#kurulum) adımlarıyla bir kez kurulduktan sonra her seferinde yalnız bu adımlar yeterlidir.
+
+1. **Oracle'ı başlat.** Başlat menüsünde PowerShell'e sağ tıkla, "Yönetici olarak çalıştır" seç ve şunu yaz:
+   ```powershell
+   Start-Service OracleOraDB23Home1TNSListener, OracleServiceFREE
+   ```
+   Servisler bilgisayar açılınca kendiliğinden başlamaz. Veritabanının açılması bir iki dakika sürebilir.
+2. **Proje klasöründe bir terminal aç.** VS Code'da proje açıkken Terminal > New Terminal bu klasörde açılır. Ya da:
+   ```powershell
+   cd oracle-core-banking    # projenin bulunduğu klasör
+   ```
+3. **Şifreyi ver.** Uygulama veritabanına `BANKDB_PASSWORD` ortam değişkenindeki şifreyle bağlanır (Kurulum'un 1. adımında belirlenen BANKDB şifresi). Değişken kalıcı olarak tanımlıysa bu adımı atla. Değilse şifreyi yalnız bu terminal için, ekranda görünmeden ver:
+   ```powershell
+   $env:BANKDB_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'BANKDB sifresi' -AsSecureString)).Password
+   ```
+4. **Yalnız ilk seferde** Python ortamını kur (`.venv` klasörü zaten varsa atla):
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\pip install -r app\requirements.txt
+   ```
+5. **Siteyi başlat:**
+   ```powershell
+   .venv\Scripts\python.exe app\app.py
+   ```
+   Tarayıcıda http://127.0.0.1:5000 adresini aç. Giriş sayfasında bir demo müşteriye tıkla, sonra "Giriş yap". Neler denenebileceği: [Demo internet şubesi](#demo-internet-şubesi).
+6. **Bitirince** terminalde Ctrl+C ile siteyi durdur. Sonra yönetici PowerShell'de, proje klasöründeyken Oracle'ı düzgün kapat:
+   ```powershell
+   powershell -File 00_setup/stop_oracle.ps1
+   ```
+
+Sorun çıkarsa:
+- Sayfada "Şu an hizmet veremiyoruz" yazıyorsa Oracle henüz açılmamıştır. Bir dakika bekleyip sayfayı yenile.
+- Terminal "BANKDB_PASSWORD ortam değişkeni tanımlı değil" diyorsa 3. adımı yap.
+
 ## Kurulum
 
 Komutlar PowerShell'de, proje klasöründe çalıştırılır. Her oturumun başında bir kez:
